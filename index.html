@@ -129,11 +129,21 @@
   #controls select.wide { flex: 1; width: auto; min-width: 0; }
   #controls select.stepHidden { visibility: hidden; }
   #curObject { font-size: 26px; line-height: 1; max-width: 12em; overflow: hidden; text-overflow: ellipsis; }
-  #moves { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(5, max-content); justify-content: space-between; gap: 6px 4px; }
-  @container moves (max-width: 420px) { #moves { grid-template-columns: repeat(auto-fill, minmax(6.4em, 1fr)); } }
-  #movesRow { container: moves / inline-size; }
-  #moves label { width: auto; display: flex; align-items: center; gap: 2px; cursor: pointer; }
-  #moves input { flex: none; margin: 0; }
+  /* layers: one compact row each (on/off, name, volume), ▸ opens all its controls */
+  #controls #layers { flex-direction: column; align-items: stretch; gap: 4px; }
+  #controls .layer { flex-direction: column; align-items: stretch; gap: 0.6vh; border: 2px solid #444; padding: 3px 5px; }
+  #controls .layer.on { border-color: #fff; }
+  #controls .layer.open { border-color: #fff; padding-bottom: 6px; }
+  #controls .lhead { gap: 6px; }
+  #controls .lhead .lname { width: 6.6em; display: flex; align-items: center; gap: 5px; font-weight: bold; cursor: pointer; }
+  #controls .lhead .lname input { flex: none; margin: 0; }
+  #controls .layer:not(.on) .lname, #controls .layer:not(.on) .lval { color: #888; }
+  #controls .lhead input[type=range] { flex: 1; min-width: 0; padding: 0; accent-color: #fff; }
+  #controls .layer:not(.on) input[type=range] { accent-color: #888; }
+  #controls .lhead .lval { width: 3.2em; flex: none; text-align: right; font-size: 13px; }
+  #controls .lhead .lexp { flex: none; width: 2.2em; padding: 2px 0; }
+  #controls .lbody { flex-direction: column; align-items: stretch; gap: 0.6vh; border-top: 1px solid #555; padding-top: 5px; }
+  #controls .lbody[hidden] { display: none; }
   .tbtn { font-size: 14px; padding: 3px 7px; border: 2px solid #fff; cursor: pointer; user-select: none; white-space: nowrap; }
   .tbtn input { display: none; }
   .tbtn:has(input:checked) { background: #fff; color: #000; }
@@ -145,7 +155,9 @@
   .chip.now { border-color: #fff; }
   /* beat: step grid */
   #controls .track { flex-direction: column; align-items: stretch; gap: 3px; border: 2px solid #555; padding: 3px; }
-  #controls .track input { flex: none; width: 4.4em; }
+  #controls .track input { flex: none; width: 3.8em; }
+  #controls .track > div:first-child { flex-wrap: wrap; row-gap: 3px; }
+  #controls #tracks { flex-direction: column; align-items: stretch; gap: 4px; }
   #controls .track .tl { width: auto; }
   #controls .cells { display: grid; grid-template-columns: repeat(16, 1fr); gap: 2px; }
   .cell { height: 18px; border: 1px solid #777; cursor: pointer; box-sizing: border-box; }
@@ -177,8 +189,7 @@
         <div class="group" id="g_main"></div>
         <div class="group" id="g_fx"><div class="gtitle">Effects</div></div>
         <div class="gtitle">Layers</div>
-        <div id="movesRow"><span id="moves"></span></div>
-        <div id="layerGroups"></div>
+        <div id="layers"></div>
       </div>
     </div>
     </section>
@@ -637,19 +648,35 @@
   function buildRows(parent, specs) { for (const s of specs) parent.appendChild(s.kind === 'num' ? numRow(s) : s.kind === 'sel' ? selRow(s) : textRow(s)); }
   buildRows($('g_main'), SPEC.main);
   buildRows($('g_fx'), SPEC.fx);
+  // each layer: a compact row (on/off, name, its volume) and, under ▸, all its controls
+  const LAYER_VOL = Object.fromEntries(LAYERS.map(([k]) => [k, k === 'glitch' ? 'glitchDepth' : (SPEC[k].find(x => x.label === 'Volume %') || {}).key]));
   for (const [k, label, title] of LAYERS) {
-    const lab = document.createElement('label');
-    lab.title = title;
-    lab.innerHTML = `<input type="checkbox" value="${k}">${label}`;
-    lab.firstChild.onchange = e => { on[k] = e.target.checked; $('g_' + k).hidden = !on[k]; update(); };
-    $('moves').appendChild(lab);
+    const card = document.createElement('div'); card.className = 'layer'; card.id = 'L_' + k;
+    const vk = LAYER_VOL[k], vs = SPEC[k].find(x => x.key === vk);
+    const head = row(`<label class="lname" title="${title}"><input type="checkbox" value="${k}">${label}</label>`
+      + `<input type="range" min="${vs.min}" max="${vs.max}" step="1" title="${vs.label === 'Volume %' ? 'How loud this layer is' : vs.title}"><span class="lval"></span>`
+      + `<button class="lexp" title="Show all of this layer's controls">▸</button>`);
+    head.className = 'lhead';
+    const [lab, slider, , exp] = head.children, box = lab.firstChild;
+    box.onchange = () => { on[k] = box.checked; card.classList.toggle('on', on[k]); update(); };
+    slider.oninput = () => { st[vk] = +slider.value; inputs[vk].value = st[vk]; update(); };
     const g = document.createElement('div');
-    g.className = 'group'; g.id = 'g_' + k; g.hidden = true;
-    g.innerHTML = `<div class="gtitle" title="${title}">${label}</div>`;
+    g.className = 'lbody'; g.id = 'g_' + k; g.hidden = true;
     if (k === 'melody') g.appendChild(row('')).id = 'chips';
     buildRows(g, SPEC[k]);
     if (k === 'beat') { g.appendChild(row('')).id = 'tracks'; g.appendChild(row('<button id="addTrack" title="Add a track">+ Track</button>')); }
-    $('layerGroups').appendChild(g);
+    exp.onclick = () => { g.hidden = !g.hidden; card.classList.toggle('open', !g.hidden); exp.textContent = g.hidden ? '▸' : '▾'; exp.title = g.hidden ? 'Show all of this layer\'s controls' : 'Hide them'; };
+    card.append(head, g);
+    $('layers').appendChild(card);
+  }
+  // the volume sliders follow the numbers (and the numbers the sliders)
+  function syncLayers() {
+    for (const [k, vk] of Object.entries(LAYER_VOL)) {
+      const card = $('L_' + k), slider = card.querySelector('input[type=range]');
+      if (document.activeElement !== slider) slider.value = st[vk];
+      card.querySelector('.lval').textContent = Math.round(st[vk]) + '%';
+      card.querySelector('.lname input').checked = !!on[k]; card.classList.toggle('on', !!on[k]);
+    }
   }
   // clicking a heading folds its group
   for (const t of document.querySelectorAll('#toolsBody .gtitle')) {
@@ -661,7 +688,7 @@
   $('toolsHead').onclick = () => { const b = $('toolsBody'); b.hidden = !b.hidden; $('toolsCaret').textContent = b.hidden ? '▸' : '▾'; };
   function refreshInputs() {
     for (const [k, el] of Object.entries(inputs)) el.value = st[k] == null ? '' : st[k];
-    for (const b of document.querySelectorAll('#moves input')) { b.checked = !!on[b.value]; $('g_' + b.value).hidden = !on[b.value]; }
+    syncLayers();
     $('shape').value = st.shape; setShape(st.shape);
     $('vizMode').value = st.viz;
     $('focus').value = st.focus;
@@ -1261,6 +1288,7 @@ window.soundscope = sound;
     $('curObject').textContent = st.object;
     $('focus').hidden = graphemes(st.object).length < 2;   // only with several characters
     if (document.activeElement !== $('objectInput')) $('objectInput').value = st.object;   // the text bar shows the object, to edit
+    syncLayers();
     phr = phrase();
     makeBeat(false);
     drawChips(phr);
@@ -1567,12 +1595,21 @@ window.soundscope = sound;
         g.fillRect(i * bw + bw * 0.15, H - v * H * 0.9, bw * 0.7, Math.max(lw, v * H * 0.9));
       }
     } else if (V.viz === 'rings') {
+      // centred on the character playing now (it glides there); with one, or none playing, on the middle
+      const cs = window.Intl && Intl.Segmenter ? [...new Intl.Segmenter().segment(V.object)].map(s => s.segment) : Array.from(V.object), cn = cs.length, now = A.now == null ? -1 : A.now;
+      let tx = W / 2, ty = H / 2;
+      if (cn > 1 && now >= 0) {
+        if (V.focus === 'front') { const a = (now - (g.ssRing ? g.ssRing.at : now)) / cn * 2 * Math.PI; tx = W / 2 + Math.sin(a) * W * 0.32; ty = H / 2 + Math.cos(a) * H * 0.08; }
+        else tx = W * 0.05 + W * 0.9 / cn * (now + 0.5);
+      }
+      const c = g.ssCentre || (g.ssCentre = { x: tx, y: ty });
+      c.x += (tx - c.x) * 0.2; c.y += (ty - c.y) * 0.2;
       const n = 128, R0 = Math.min(W, H) * 0.22, L = fd ? fd.length : 1;
       g.beginPath();
       for (let i = 0; i <= n; i++) {
         const a = i / n * 2 * Math.PI - Math.PI / 2, k = Math.floor(Math.pow(L, ((i % n) < n / 2 ? i % n : n - i % n) / (n / 2)) * 0.8);
         const r = R0 + (live ? fd[Math.min(L - 1, k)] / 255 : 0) * Math.min(W, H) * 0.25;
-        const x = W / 2 + Math.cos(a) * r, y = H / 2 + Math.sin(a) * r;
+        const x = c.x + Math.cos(a) * r, y = c.y + Math.sin(a) * r;
         i ? g.lineTo(x, y) : g.moveTo(x, y);
       }
       g.stroke();
