@@ -993,9 +993,10 @@
       return t0 + span;
     };
     let word = [], ring = null;
-    const set = st.charBeats || [], fixed = i => set[i] > 0 ? Math.max(1, Math.round(set[i] * 4)) : 0, spans = [];   // lengths set by hand, in sixteenths
+    const set = st.charBeats || [], fixed = i => set[i] > 0 ? Math.max(1, Math.round(set[i] * 4)) : 0, spans = [], starts = [];   // lengths set by hand, in sixteenths
     gs.forEach((g, i) => {
       const t0 = t;
+      starts[i] = t0;
       if (/\s/.test(g)) {   // space: the word just played rings on as a chord of its notes (the five heard longest), as long as the spaces last
         const span = fixed(i) || unit(8);
         spans[i] = span;
@@ -1035,7 +1036,7 @@
     notes.sort((a, b) => a.t - b.t || a.m - b.m);
     if (!drone.length) { drone = [root]; amounts = null; }
     const len = set.some(b => b > 0) ? Math.max(1, t) / 4 : Math.max(4, Math.ceil(t / 16) * 4);   // with lengths set by hand, the phrase lasts exactly their sum
-    return { notes, len, root, x0, drone, amounts, spans, grouped: gs.length > 1 };
+    return { notes, len, root, x0, drone, amounts, spans, starts, grouped: gs.length > 1 };
   }
   // the notes under the melody tools: one chip per note for a single emoji, one per character for more
   function drawChips(ph) {
@@ -1198,6 +1199,7 @@
     const S = { object: st.object, seed: Math.round(st.seed), tempo: st.tempo, bars: Math.round(st.bars), volume: NUM_KEEP(st.volume / 100),
       fx: { echo: st.echo / 100, echoTime: st.echoTime, reverb: st.reverb / 100, size: st.size, drive: st.drive / 100, filter: st.filter, crush: st.crush } };
     const O = st.melOct, rootPc = ph.root, sc = SCALES[st.melScale], dv = derived(ph);
+    if (!chars().length) return S;   // nothing in the window: silence
     if (on.melody) {   // each character plays with its own tone (spaces with the whole object's)
       const ss = [...new Set(ph.notes.map(n => n.s).filter(Boolean))];
       const tones = Object.fromEntries(ss.map(c => [c, c === '␣' ? objectTone('light') : toneOf(c, 'light')]));
@@ -1265,7 +1267,7 @@ window.emojitune = sound;
 <script>
 (() => {
 ${head}
-const V = ${pretty({ object: st.object, bg: st.bg, viz: st.viz, focus: st.focus })};
+const V = ${pretty(Object.assign({ object: st.object, bg: st.bg, viz: st.viz, focus: st.focus }, !S.melody && phr && phr.grouped ? { parts: phr.starts.map((a, i) => [a / 4, (a + phr.spans[i]) / 4]), len: phr.len } : {}))};
 const draw = ${emojituneDraw.toString()};
 const box = document.currentScript.previousElementSibling, [cv, bar, about] = box.children, g = cv.getContext('2d');
 const [bPlay, volWrap, bFull, bAbout] = bar.children, [vol, bVol] = volWrap.children;
@@ -1306,6 +1308,9 @@ about.firstElementChild.onclick = () => { about.hidden = true; };
       let last = null;   // the character playing: the one whose note started last
       for (const x of M.notes) if (x.k != null && x.s !== '␣' && p >= x.t && p < x.t + x.d && (!last || x.t > last.t)) last = x;
       if (last) now = last.k;
+    } else if (V.parts) {   // no melody: the character whose part of the phrase is playing
+      const p = b % V.len, i = V.parts.findIndex(x => p >= x[0] && p < x[1]);
+      if (i >= 0 && !/\\s/.test((window.Intl && Intl.Segmenter ? [...new Intl.Segmenter().segment(V.object)].map(s => s.segment) : Array.from(V.object))[i] || '')) now = i;
     }
   }
   draw(g, W, H, V, { td, fd, live: !!playing, color, now });
@@ -1864,6 +1869,12 @@ window.emojitune = sound;
   }
   // what is playing now: the melody note (its color) and the beat step
   let nowNote = -1, nowStep = -1, nowChar = -1;
+  // the character whose part of the phrase falls at beat b (starts, spans in sixteenths; len in beats); spaces count as none
+  function charAtBeat(starts, spans, len, object, b) {
+    const p = (b % len) * 4, gs = graphemes(object);
+    for (let i = 0; i < starts.length; i++) if (p >= starts[i] && p < starts[i] + spans[i]) return /\s/.test(gs[i] || '') ? -1 : i;
+    return -1;
+  }
   function track() {
     nowNote = -1; nowStep = -1; nowChar = -1;
     if (!handle || !engine || !engine.S) return;
@@ -1873,7 +1884,7 @@ window.emojitune = sound;
       let last = null;   // the character playing: the one whose note started last
       for (const x of M.notes) if (x.k != null && x.s !== '␣' && p >= x.t && p < x.t + x.d && (!last || x.t > last.t)) last = x;
       if (last) nowChar = last.k;
-    }
+    } else if (phr && phr.grouped) nowChar = charAtBeat(phr.starts, phr.spans, phr.len, st.object, b);   // no melody: the character whose part of the phrase is playing
     nowStep = Math.floor(b * 4 + 1e-6);
   }
   function drawScene(g, W, H, forVideo) {
@@ -1912,7 +1923,10 @@ window.emojitune = sound;
   function pickObject(t, start, random) {
     const adding = $('addMode').checked && start;
     st.object = adding ? st.object + t : t;
-    if (!adding) st.charBeats = [];
+    if (!adding) {   // a new object: everything that follows the object follows the new one (lengths, formula, chaos r, drums)
+      st.charBeats = []; st.byteF = null; st.chaosR = null;
+      if (st.beatPattern !== 'emoji') { st.beatPattern = 'emoji'; if (inputs.beatPattern) inputs.beatPattern.value = 'emoji'; }
+    }
     if (start && !random) useEmoji(t);
     update(); if (start && !playing) setPlaying(true);
   }
