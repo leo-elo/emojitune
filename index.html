@@ -72,6 +72,7 @@
   #snippetBox { flex: none; height: 22vh; display: flex; flex-direction: column; gap: 6px; }
   #snippetHead { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 6px; }
   #snippetHead button, #snippetHead select { font-size: 15px; padding: 4px 6px; }
+  #duration { color: #9cf; white-space: nowrap; }
   #seedLine { margin-top: 6px; }
   #seedLine > div { display: flex; align-items: center; gap: 6px; }
   #seedLine input { flex: 1; min-width: 0; font-size: 15px; padding: 4px 5px; box-sizing: border-box; }
@@ -249,7 +250,7 @@
       </div>
     </section>
     <section class="panel" id="snippetBox">
-      <div id="snippetHead"><span title="Paste the code into the body of any page.">HTML</span><button id="editCode" title="Edit the code by hand; your changes play as you type">Edit</button><button id="copy" title="Copy the code">Copy</button><button id="exportOpen" title="Save, load and export (HTML, WAV, MP4)" aria-label="Save, load and export">💾</button><span id="status"></span><input id="loadFile" type="file" accept=".html,.htm,.wav,.mp4,.webm,text/html,audio/wav,video/mp4,video/webm" hidden></div>
+      <div id="snippetHead"><span title="Paste the code into the body of any page.">HTML</span><span id="duration" title="How long the piece lasts before it repeats: the time it takes every layer to come back to its start together"></span><button id="editCode" title="Edit the code by hand; your changes play as you type">Edit</button><button id="copy" title="Copy the code">Copy</button><button id="exportOpen" title="Save, load and export (HTML, WAV, MP4)" aria-label="Save, load and export">💾</button><span id="status"></span><input id="loadFile" type="file" accept=".html,.htm,.wav,.mp4,.webm,text/html,audio/wav,video/mp4,video/webm" hidden></div>
       <div id="seedLine"></div>
       <pre id="snippet"></pre>
     </section>
@@ -1390,6 +1391,32 @@ window.emojitune = sound;
       } catch (e) {}
     }, 250);
   }
+  // ---- how long the piece lasts: the time until every layer that repeats is back at its start together ----
+  function pieceSeconds(S) {
+    const loop = Math.max(1, S.bars || 1) * 4, P = [];   // periods in beats, as fractions [num, den]
+    const add = beats => { if (beats > 0) { const d = 960, n = Math.round(beats * d), g = gcd(n, d); P.push([n / g, d / g]); } };
+    if (S.melody && S.melody.notes && S.melody.notes.length) add(S.melody.len > 0 ? S.melody.len : loop);
+    if (S.bass && S.bass.notes && S.bass.notes.length) add(S.bass.len > 0 ? S.bass.len : loop);
+    if (S.beat) for (const k of S.beat.tracks || []) if ((k.steps || []).some(x => +x > 0)) add(k.steps.length / 4);
+    if (S.arp && S.arp.notes && S.arp.notes.length) {
+      const r = S.arp.rate || 4, N = S.arp.notes.length, up = S.arp.dir === 'updown' ? Math.max(1, 2 * N - 2) : N;
+      add(S.arp.dir === 'random' ? loop : up / r);
+    }
+    if (S.chaos || S.byte) add(loop);
+    if (S.glitch && S.glitch.steps && S.glitch.steps.length) add(Math.max(1, S.glitch.len || loop * 4) / 4);
+    if (!P.length) return null;
+    let num = P[0][0], den = P[0][1];   // lcm of fractions = lcm of the numerators / gcd of the denominators
+    for (const [n, d] of P.slice(1)) { num = num / gcd(num, n) * n; den = gcd(den, d); if (num / den > 1e7) return Infinity; }
+    return num / den * 60 / (S.tempo || 100);
+  }
+  function gcd(a, b) { while (b) [a, b] = [b, a % b]; return a; }
+  function showDuration(S) {
+    const t = pieceSeconds(S), el = $('duration');
+    if (t == null) { el.textContent = ''; return; }
+    if (!isFinite(t) || t >= 360000) { el.textContent = '⏱ 100h+'; return; }
+    const r = Math.round(t * 10) / 10, h = Math.floor(r / 3600), m = Math.floor(r % 3600 / 60), sec = r % 60, pad = x => String(x).padStart(2, '0');
+    el.textContent = '⏱ ' + (r < 60 ? r.toFixed(1) + ' s' : h ? h + ':' + pad(m) + ':' + pad(Math.floor(sec)) : m + ':' + pad(Math.floor(sec)));
+  }
   let lastGen = '', codeEdited = false, phr = null;
   function update() {
     $('curObject').textContent = st.object;
@@ -1407,6 +1434,7 @@ window.emojitune = sound;
       if (st[k] == null && document.activeElement !== inputs[k]) inputs[k].value = v;
     }
     const S = buildScore(phr), gen = makeCode(S, 'window');   // exports are always the window with its sound
+    showDuration(S);
     if (codeEdited && gen === lastGen) return;   // nothing changed in the tools: keep the hand edits
     lastGen = gen; codeEdited = false;
     $('snippet').textContent = gen;
