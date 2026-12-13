@@ -42,6 +42,12 @@
   #stage { width: 100%; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
   #stage:fullscreen, #stage.pseudoFS { background: #000; }
   #stage.gallery, #stage.gallery * { cursor: none !important; }
+  /* gallery: back and forward through the last pieces */
+  #galNav { display: none; }
+  #stage.gallery #galNav { display: flex; position: absolute; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); gap: 18px; z-index: 5; }
+  #galNav button { font-size: 26px; line-height: 1; width: 2.2em; height: 1.7em; padding: 0; background: rgba(0, 0, 0, 0.55); color: #fff; border: 2px solid #fff; border-radius: 8px; }
+  #galNav button:disabled { opacity: 0.3; }
+  #stage.gallery #galNav, #stage.gallery #galNav * { cursor: pointer !important; }
   #stage.pseudoFS { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 30; }
   body.pseudoFS #grid { transform: none !important; transition: none !important; }
   body.pseudoFS .pageArrow { display: none !important; }
@@ -197,7 +203,7 @@
   <div class="col" id="colC">
     <section class="panel" id="titlePanel"><span id="titleLeft"><button id="gallery" title="Gallery mode: fullscreen, a new random piece every 10 seconds. Esc stops and keeps the current one in the tools.">🖼️</button></span><h1>Soundscope</h1><span id="titleTools"><button id="fullscreenAll" title="Fullscreen (whole tool)" aria-label="Fullscreen (whole tool)">⛶</button><button id="about" title="About">?</button></span></section>
     <section class="panel" id="stagePanel">
-      <div id="stage"><div id="circle"><canvas id="viz"></canvas></div><button id="fsExit" title="Close" aria-label="Close">✕</button></div>
+      <div id="stage"><div id="circle"><canvas id="viz"></canvas></div><button id="fsExit" title="Close" aria-label="Close">✕</button><div id="galNav"><button id="galPrev" title="Back to the previous piece (←, or swipe right with two fingers)" aria-label="Previous">◀</button><button id="galNext" title="Next piece (→, or swipe left with two fingers)" aria-label="Next">▶</button></div></div>
       <div id="topTools">
         <button id="play" title="Play or stop">▶️ Play</button>
         <select id="vizMode" title="What the window shows">
@@ -1822,24 +1828,75 @@ window.soundscope = sound;
   };
 
   // ---- gallery mode: fullscreen, a new random piece every 10 s; Esc leaves the current one in the tools ----
-  let galleryTimer = null;
-  const galleryRestart = () => { clearInterval(galleryTimer); galleryTimer = setInterval(() => $('randomAll').onclick(), 10000); };
+  // it remembers the last pieces, so ◀ ▶ (the arrow keys, or a two-finger swipe) go back and forth through them; forward from the newest makes a new one
+  const GALLERY_KEEP = 11;   // the piece showing and the 10 before it
+  let galleryTimer = null, galleryList = [], galleryAt = -1;
+  const galleryMark = () => { $('galPrev').disabled = galleryAt <= 0; };
+  function galleryNew() {
+    $('randomAll').onclick();
+    galleryList = galleryList.slice(0, galleryAt + 1);
+    galleryList.push(copy(getState()));
+    if (galleryList.length > GALLERY_KEEP) galleryList.shift();
+    galleryAt = galleryList.length - 1;
+    galleryMark();
+  }
+  function galleryGo(step) {
+    const to = galleryAt + step;
+    if (to < 0) return;
+    if (to >= galleryList.length) galleryNew();
+    else { galleryAt = to; setState(copy(galleryList[to])); galleryMark(); }
+    galleryRestart();
+  }
+  const galleryRestart = () => { clearInterval(galleryTimer); galleryTimer = setInterval(() => galleryGo(1), 10000); };
   const galleryStop = () => { clearInterval(galleryTimer); galleryTimer = null; $('stage').classList.remove('gallery'); };
   $('gallery').onclick = () => {
     $('gallery').blur();
-    $('randomAll').onclick();
+    galleryAt = galleryList.length - 1;   // the remembered pieces stay; a new one goes after them
+    galleryNew();
     if (!playing) setPlaying(true);
     $('stage').classList.add('gallery');
     galleryRestart();
     enterFS();
   };
-  const galleryNext = () => { $('randomAll').onclick(); galleryRestart(); };
+  const galleryNext = () => galleryGo(1), galleryPrev = () => galleryGo(-1);
+  $('galPrev').onclick = galleryPrev;
+  $('galNext').onclick = galleryNext;
   document.addEventListener('keydown', e => {
     if (!galleryTimer) return;
     if (e.key === 'Escape') { galleryStop(); if (pseudoOn()) exitFS(); return; }
+    if (['ArrowLeft', 'Left'].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) galleryPrev(); return; }
     if (['ArrowRight', 'Right', 'Enter', ' ', 'Spacebar'].includes(e.key) || e.code === 'Space') { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) galleryNext(); }
   }, true);
-  document.addEventListener('pointerdown', e => { if (galleryTimer && e.target.id !== 'fsExit') { e.preventDefault(); e.stopImmediatePropagation(); galleryNext(); } }, true);
+  // a click (or a tap) anywhere else is the next piece; touches are read when the fingers lift, so a two-finger swipe isn't also a tap
+  const galleryOwn = t => t.closest && t.closest('#fsExit, #galNav');
+  document.addEventListener('pointerdown', e => { if (galleryTimer && e.pointerType !== 'touch' && !galleryOwn(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); galleryNext(); } }, true);
+  let gTouch = null;
+  const avgX = ts => [...ts].reduce((a, t) => a + t.clientX, 0) / ts.length;
+  document.addEventListener('touchstart', e => {
+    if (!galleryTimer || galleryOwn(e.target)) return;
+    if (!gTouch) gTouch = { x0: avgX(e.touches), x: avgX(e.touches), fingers: e.touches.length };
+    else { gTouch.fingers = Math.max(gTouch.fingers, e.touches.length); gTouch.x0 += avgX(e.touches) - gTouch.x; gTouch.x = avgX(e.touches); }
+  }, { capture: true, passive: true });
+  document.addEventListener('touchmove', e => { if (gTouch && e.touches.length) { if (e.touches.length >= 2) e.preventDefault(); gTouch.x = avgX(e.touches); } }, { capture: true, passive: false });
+  document.addEventListener('touchend', e => {
+    if (!gTouch || e.touches.length) return;
+    const dx = gTouch.x - gTouch.x0, two = gTouch.fingers >= 2;
+    gTouch = null;
+    if (!galleryTimer) return;
+    if (two && Math.abs(dx) > 50) dx < 0 ? galleryNext() : galleryPrev();   // swipe left: next; right: back
+    else if (!two && Math.abs(dx) < 20) galleryNext();
+  }, true);
+  document.addEventListener('touchcancel', () => { gTouch = null; }, true);
+  // a touchpad's two-finger swipe arrives as sideways scrolling: one step per swipe
+  let gWheel = 0, gWheelQuiet = 0;
+  document.addEventListener('wheel', e => {
+    if (!galleryTimer || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    const now = performance.now();
+    if (now < gWheelQuiet) return;   // the rest of the swipe just done
+    gWheel += e.deltaX;
+    if (Math.abs(gWheel) > 60) { gWheel > 0 ? galleryNext() : galleryPrev(); gWheel = 0; gWheelQuiet = now + 700; }
+  }, { capture: true, passive: false });
 
   $('about').onclick = () => $('modal').classList.add('open');
   $('modalClose').onclick = () => $('modal').classList.remove('open');
