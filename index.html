@@ -188,6 +188,12 @@
     background: #fff; color: #000; padding: 24px 28px; font: 15px/1.5 ui-monospace, Menlo, Consolas, "Courier New", monospace; border-radius: 6px; }
   .modal h2 { margin-top: 0; }
   .modal .close { position: absolute; top: 8px; right: 10px; font-size: 18px; border: none; background: none; }
+  /* save & export: one icon opens this */
+  #exportBox { width: auto; min-width: 260px; max-width: 360px; padding: 20px 24px; }
+  #exportBox h2 { font-size: 19px; margin-bottom: 12px; }
+  .xrow { display: flex; align-items: center; gap: 6px; margin: 8px 0; }
+  .xrow label { width: 5.5em; flex: none; }
+  .xrow button, .xrow select { font-size: 15px; padding: 4px 8px; }
 </style>
 </head>
 <body>
@@ -243,7 +249,7 @@
       </div>
     </section>
     <section class="panel" id="snippetBox">
-      <div id="snippetHead"><span title="Paste the code into the body of any page.">HTML</span><select id="exportMode" title="What the code (and Save) holds: the window with its sound, or only the sound with a play button"><option value="window">Sound + window</option><option value="sound">Sound only</option></select><button id="editCode" title="Edit the code by hand; your changes play as you type">Edit</button><button id="copy" title="Copy the code">Copy</button><button id="save" title="Save the HTML as a file">Save</button><button id="load" title="Open anything saved or exported from Emojitune (HTML, WAV, MP4, WebM)">Load</button><button id="wav" title="Render the sound as a WAV file (faster than real time)">WAV</button><button id="video" title="Record the window and the sound as an MP4 video (records in real time)">MP4</button><input id="secs" type="number" min="0.1" step="any" value="10" title="Duration in seconds (WAV and MP4)"><select id="videoRes" title="Video resolution (height)"><option value="480">480p</option><option value="720">720p</option><option value="1080" selected>1080p</option><option value="1440">1440p</option><option value="2160">4k</option></select><span id="status"></span><input id="loadFile" type="file" accept=".html,.htm,.wav,.mp4,.webm,text/html,audio/wav,video/mp4,video/webm" hidden></div>
+      <div id="snippetHead"><span title="Paste the code into the body of any page.">HTML</span><button id="editCode" title="Edit the code by hand; your changes play as you type">Edit</button><button id="copy" title="Copy the code">Copy</button><button id="exportOpen" title="Save, load and export (HTML, WAV, MP4)" aria-label="Save, load and export">💾</button><span id="status"></span><input id="loadFile" type="file" accept=".html,.htm,.wav,.mp4,.webm,text/html,audio/wav,video/mp4,video/webm" hidden></div>
       <div id="seedLine"></div>
       <pre id="snippet"></pre>
     </section>
@@ -271,6 +277,12 @@
 <button class="pageArrow" id="pagePrev" title="Previous column" aria-label="Previous column">◀</button>
 <button class="pageArrow" id="pageNext" title="Next column" aria-label="Next column">▶</button>
 
+<div class="modal" id="exportModal"><div class="box" id="exportBox"><button class="close" id="exportClose" aria-label="Close">✕</button><h2>Save &amp; export</h2>
+  <div class="xrow"><label>HTML</label><button id="save" title="Save the HTML as a file">Save</button><button id="load" title="Open anything saved or exported from Emojitune (HTML, WAV, MP4, WebM)">Load</button></div>
+  <div class="xrow"><label title="Duration in seconds (WAV and MP4)">Seconds</label><input id="secs" type="number" min="0.1" step="any" value="10" title="Duration in seconds (WAV and MP4)"></div>
+  <div class="xrow"><label>Sound</label><button id="wav" title="Render the sound as a WAV file (faster than real time)">WAV</button></div>
+  <div class="xrow"><label>Video</label><button id="video" title="Record the window and the sound as an MP4 video (records in real time)">MP4</button><select id="videoRes" title="Video resolution (height)"><option value="480">480p</option><option value="720">720p</option><option value="1080" selected>1080p</option><option value="1440">1440p</option><option value="2160">4k</option></select></div>
+</div></div>
 <div class="modal" id="modal">
   <div class="box">
     <button class="close" id="modalClose" aria-label="Close">×</button>
@@ -734,7 +746,6 @@
     $('shape').value = st.shape; setShape(st.shape);
     $('vizMode').value = st.viz;
     $('focus').value = st.focus;
-    $('exportMode').value = st.exportMode;
     $('bgPick').value = /^#[0-9a-f]{6}$/i.test(st.bg) ? st.bg : '#ffffff'; $('bgCode').value = st.bg;
     $('circle').style.background = st.bg;
   }
@@ -1235,23 +1246,36 @@ window.emojitune = sound;
 })();
 <\/script>` + stateComment();
     const [w, h, rad] = SHAPES[st.shape], bg = escHtml(st.bg).replace(/"/g, '&quot;');
-    return `<div title="Play / stop" style="position:relative;width:min(100%, calc(100vh * ${w} / ${h}));aspect-ratio:${w} / ${h};margin:auto;border-radius:${rad};overflow:hidden;cursor:pointer;background:${bg}"><canvas style="display:block;width:100%;height:100%"></canvas></div>
+    return `<div title="Play / stop" style="position:relative;width:min(100%, calc(100vh * ${w} / ${h}));aspect-ratio:${w} / ${h};margin:auto;border-radius:${rad};overflow:hidden;cursor:pointer;background:${bg}"><canvas style="display:block;width:100%;height:100%"></canvas><div style="position:absolute;right:8px;bottom:8px;display:flex;gap:6px;align-items:flex-end;z-index:2;cursor:default"><button title="Play / stop" aria-label="Play" style="font-size:18px;line-height:1;width:2em;height:2em;padding:0;background:rgba(0,0,0,0.55);color:#fff;border:1px solid rgba(255,255,255,0.8);border-radius:6px;cursor:pointer">▶️</button><span style="position:relative;display:flex"><input type="range" min="0" max="100" value="100" title="Volume" aria-label="Volume" hidden style="position:absolute;bottom:calc(100% + 55px);left:50%;width:110px;margin:0;transform:translateX(-50%) rotate(-90deg)"><button title="Volume" aria-label="Volume" style="font-size:18px;line-height:1;width:2em;height:2em;padding:0;background:rgba(0,0,0,0.55);color:#fff;border:1px solid rgba(255,255,255,0.8);border-radius:6px;cursor:pointer">🔊</button></span><button title="Fullscreen" aria-label="Fullscreen" style="font-size:18px;line-height:1;width:2em;height:2em;padding:0;background:rgba(0,0,0,0.55);color:#fff;border:1px solid rgba(255,255,255,0.8);border-radius:6px;cursor:pointer">⛶</button><button title="About" aria-label="About" style="font-size:18px;line-height:1;width:2em;height:2em;padding:0;background:rgba(0,0,0,0.55);color:#fff;border:1px solid rgba(255,255,255,0.8);border-radius:6px;cursor:pointer">ℹ️</button></div><div title="" hidden style="position:absolute;inset:0;z-index:3;overflow:auto;box-sizing:border-box;padding:20px 24px;background:rgba(0,0,0,0.85);color:#fff;font:15px/1.5 ui-monospace, Menlo, Consolas, &quot;Courier New&quot;, monospace;cursor:default;text-align:left"><button aria-label="Close" style="position:absolute;top:8px;right:10px;font-size:18px;background:none;border:0;color:#fff;cursor:pointer">✕</button><h2 style="margin:0 0 10px;font-size:19px"><a href="https://leo-elo.github.io/emojitune/" target="_blank" rel="noopener" style="color:#fff">Emojitune</a></h2><p>Emojitune is a browser based tool for making sound and music, in normal and weird ways, using only code.</p><p><i>Emojitune</i> © 2026 by <a href="https://leonardoflores.net" target="_blank" rel="noopener" style="color:#fff">Leonardo Flores</a> is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="license noopener" style="color:#fff">CC BY-NC-SA 4.0</a></p></div></div>
 <script>
 (() => {
 ${head}
 const V = ${pretty({ object: st.object, bg: st.bg, viz: st.viz, focus: st.focus })};
 const draw = ${emojituneDraw.toString()};
-const box = document.currentScript.previousElementSibling, cv = box.firstElementChild, g = cv.getContext('2d');
-let ctx, an, td, fd, playing;
-box.onclick = () => {
+const box = document.currentScript.previousElementSibling, [cv, bar, about] = box.children, g = cv.getContext('2d');
+const [bPlay, volWrap, bFull, bAbout] = bar.children, [vol, bVol] = volWrap.children;
+let ctx, an, out, td, fd, playing;
+function toggle() {
   if (!ctx) {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
-    an = ctx.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0.6; an.connect(ctx.destination);
+    out = ctx.createGain(); out.gain.value = vol.value / 100; out.connect(ctx.destination);
+    an = ctx.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0.6; an.connect(out);
     td = new Float32Array(an.fftSize); fd = new Uint8Array(an.frequencyBinCount);
   }
   ctx.resume();
   if (playing) { playing.stop(); playing = null; } else playing = sound.play(ctx, an);
-};
+  bPlay.textContent = playing ? '⏹️' : '▶️'; bPlay.setAttribute('aria-label', playing ? 'Stop' : 'Play');
+}
+box.onclick = toggle;   // a click on the window plays and stops, as the play button does
+bar.onclick = about.onclick = e => e.stopPropagation();
+bPlay.onclick = toggle;
+bVol.onclick = () => { vol.hidden = !vol.hidden; };
+vol.oninput = () => { const v = +vol.value; if (out) out.gain.value = v / 100; bVol.textContent = v <= 0 ? '🔇' : v < 34 ? '🔈' : v < 67 ? '🔉' : '🔊'; };
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement, goFS = box.requestFullscreen || box.webkitRequestFullscreen;
+if (!goFS) bFull.hidden = true;   // phones without fullscreen
+bFull.onclick = () => { if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else goFS.call(box); };
+bAbout.onclick = () => { about.hidden = false; vol.hidden = true; };
+about.firstElementChild.onclick = () => { about.hidden = true; };
 (function frame() {
   requestAnimationFrame(frame);
   const r = window.devicePixelRatio || 1, W = Math.round(box.clientWidth * r), H = Math.round(box.clientHeight * r);
@@ -1382,7 +1406,7 @@ window.emojitune = sound;
       inputs[k].classList.toggle('auto', st[k] == null);
       if (st[k] == null && document.activeElement !== inputs[k]) inputs[k].value = v;
     }
-    const S = buildScore(phr), gen = makeCode(S, st.exportMode);
+    const S = buildScore(phr), gen = makeCode(S, 'window');   // exports are always the window with its sound
     if (codeEdited && gen === lastGen) return;   // nothing changed in the tools: keep the hand edits
     lastGen = gen; codeEdited = false;
     $('snippet').textContent = gen;
@@ -1499,6 +1523,7 @@ window.emojitune = sound;
     st.beatTracks = (st.beatTracks || []).filter(k => k.drum);   // tracks from before the drums were made from the object are left out
     if (st.beatPattern !== 'emoji') st.beatPattern = st.beatTracks.length ? 'custom' : 'emoji';
     if (!['phrase', 'up', 'down', 'updown', 'random'].includes(st.arpDir)) st.arpDir = 'phrase';
+    st.exportMode = 'window';   // "Sound only" exports are gone
     refreshInputs(); drawTracks(); update();
   }
   $('load').onclick = () => $('loadFile').click();
@@ -1659,7 +1684,6 @@ window.emojitune = sound;
   $('shape').onchange = e => { setShape(e.target.value); update(); };
   $('vizMode').onchange = e => { st.viz = e.target.value; update(); };
   $('focus').onchange = e => { st.focus = e.target.value; update(); };
-  $('exportMode').onchange = e => { st.exportMode = e.target.value; update(); };
   function setBg(c) { st.bg = c; circle.style.background = c; update(); }
   $('bgPick').oninput = e => { $('bgCode').value = e.target.value; setBg(e.target.value); };
   $('bgCode').oninput = e => { const v = e.target.value.trim(); if (CSS.supports('color', v)) { if (/^#[0-9a-f]{6}$/i.test(v)) $('bgPick').value = v; setBg(v); } };
@@ -2066,6 +2090,12 @@ window.emojitune = sound;
   }, { capture: true, passive: false });
 
   $('about').onclick = () => $('modal').classList.add('open');
+  const closeExport = () => $('exportModal').classList.remove('open');
+  $('exportOpen').onclick = () => $('exportModal').classList.add('open');
+  $('exportClose').onclick = closeExport;
+  $('exportModal').onclick = e => { if (e.target === $('exportModal')) closeExport(); };
+  for (const id of ['save', 'load', 'wav', 'video']) $(id).addEventListener('click', closeExport);   // it closes as the action starts
+  addEventListener('keydown', e => { if (e.key === 'Escape') closeExport(); });
   $('modalClose').onclick = () => $('modal').classList.remove('open');
   $('modal').onclick = e => { if (e.target === $('modal')) $('modal').classList.remove('open'); };
   addEventListener('keydown', e => { if (e.key === 'Escape') { $('modal').classList.remove('open'); } });
