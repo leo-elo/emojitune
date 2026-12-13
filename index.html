@@ -72,6 +72,10 @@
   #snippetBox { flex: none; height: 22vh; display: flex; flex-direction: column; gap: 6px; }
   #snippetHead { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 6px; }
   #snippetHead button, #snippetHead select { font-size: 15px; padding: 4px 6px; }
+  #seedLine { margin-top: 6px; }
+  #seedLine > div { display: flex; align-items: center; gap: 6px; }
+  #seedLine input { flex: 1; min-width: 0; font-size: 15px; padding: 4px 5px; box-sizing: border-box; }
+  #seedLine button { font-size: 15px; padding: 4px 6px; }
   #secs { width: 3.5em; font-size: 15px; padding: 3px 4px; box-sizing: border-box; }
   #status { color: #ff8080; font-size: 12px; }
   #status.ok { color: #9f9; }
@@ -135,6 +139,7 @@
   #controls label { width: 5.6em; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #controls input { flex: 1; min-width: 0; }
   #controls input.auto { color: #7fdcff; }
+  #pieceCode { font-family: inherit; text-overflow: ellipsis; }   /* the seed */
   .swatch { display: inline-block; flex: none; width: 16px; height: 16px; border: 1px solid #888; }
   #controls button, #controls select, #controls input { font-size: 15px; padding: 4px 5px; box-sizing: border-box; }
   #controls select { flex: none; width: 5.2em; }
@@ -239,6 +244,7 @@
     </section>
     <section class="panel" id="snippetBox">
       <div id="snippetHead"><span title="Paste the code into the body of any page.">HTML</span><select id="exportMode" title="What the code (and Save) holds: the window with its sound, or only the sound with a play button"><option value="window">Sound + window</option><option value="sound">Sound only</option></select><button id="editCode" title="Edit the code by hand; your changes play as you type">Edit</button><button id="copy" title="Copy the code">Copy</button><button id="save" title="Save the HTML as a file">Save</button><button id="load" title="Open anything saved or exported from Emojitune (HTML, WAV, MP4, WebM)">Load</button><button id="wav" title="Render the sound as a WAV file (faster than real time)">WAV</button><button id="video" title="Record the window and the sound as an MP4 video (records in real time)">MP4</button><input id="secs" type="number" min="0.1" step="any" value="10" title="Duration in seconds (WAV and MP4)"><select id="videoRes" title="Video resolution (height)"><option value="480">480p</option><option value="720">720p</option><option value="1080" selected>1080p</option><option value="1440">1440p</option><option value="2160">4k</option></select><span id="status"></span><input id="loadFile" type="file" accept=".html,.htm,.wav,.mp4,.webm,text/html,audio/wav,video/mp4,video/webm" hidden></div>
+      <div id="seedLine"></div>
       <pre id="snippet"></pre>
     </section>
     <div id="codeEditor"><div id="codeEditorHead"><span>Edit code</span><button id="codeEditorClose" title="Close the editor (your edits stay)">✕</button></div><textarea id="codeText" spellcheck="false"></textarea></div>
@@ -584,7 +590,7 @@
     main: [N('tempo', 'Tempo', 'Beats per minute', [1, 5, 10], 20, 400),
       N('bars', 'Bars', 'Length of the loop, in bars of 4 beats. Bytebeat, Chaos, Glitch, the random arpeggio and the random beat repeat at this length.', [1, 2, 4], 1, 32),
       N('volume', 'Volume %', 'Overall volume', [1, 5, 10], 0, 200),
-      N('seed', 'Seed', 'The number behind every random choice: the same seed always sounds the same', [1, 10, 100], 0, 99999, 'dice')],
+],
     fx: [N('echo', 'Echo %', 'How loud the echoes are (0 = off)', [1, 5, 10], 0, 100),
       N('echoTime', 'Echo time', 'Beats between echoes', [0.05, 0.25, 0.5], 0.01, 8),
       N('reverb', 'Reverb %', 'How much room sound (0 = off)', [1, 5, 10], 0, 100),
@@ -658,7 +664,27 @@
     inputs[s.key] = inp;
     return d;
   }
+  $('seedLine').appendChild(seedRow());   // in Save & export
   function buildRows(parent, specs) { for (const s of specs) parent.appendChild(s.kind === 'num' ? numRow(s) : s.kind === 'sel' ? selRow(s) : textRow(s)); }
+  // the seed: the whole piece as one number (see "the piece as one number"); paste one and press Return to rebuild that piece; 🎲 is a new take of the random choices
+  function seedRow() {
+    const d = row(`<label for="pieceCode" title="The whole piece as one number: every choice and setting. Paste a seed here to rebuild its piece.">Seed</label><input id="pieceCode" type="text" inputmode="numeric" spellcheck="false" autocomplete="off" title="The whole piece as one number: every choice and setting. Paste a seed here (or open a link with one) to rebuild its piece."><button title="A new take of the random choices (drum chance steps, the random arpeggio, the grain of the noise and reverb)">🎲</button>`);
+    const [, inp, dice] = d.children;
+    let tried = '';
+    const use = async () => {
+      const v = inp.value.replace(/\D/g, '');
+      if (!v || v === pieceNow || v === tried) return;
+      tried = v;
+      try { setState(await pieceFrom(v)); setStatus('Piece rebuilt from its seed', true); }
+      catch (e) { setStatus('That seed does not hold a piece'); inp.value = pieceNow; }
+      tried = '';
+    };
+    inp.onchange = use;   // Return, or leaving the field
+    inp.onpaste = () => setTimeout(use, 0);
+    inp.onfocus = () => inp.select();
+    dice.onclick = () => { st.seed = rnd(1, 99999); update(); };
+    return d;
+  }
   buildRows($('g_main'), SPEC.main);
   buildRows($('g_fx'), SPEC.fx);
   // each layer: a compact row (on/off, name, its volume) and, under ▸, all its controls
@@ -1297,14 +1323,56 @@ window.emojitune = sound;
   }
   $('play').onclick = () => setPlaying(!playing);
 
+  // ---- the piece as one number: every setting that differs from the start (the drums only once they're edited), packed and written in digits ----
+  // a leading 1 is the format; the emoji are read again by this computer, as when a piece is typed in
+  const zip = async (bytes, pack) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(pack ? new CompressionStream('deflate-raw') : new DecompressionStream('deflate-raw'))).arrayBuffer());
+  function pieceState() {
+    const d = {};
+    for (const k of Object.keys(DEF)) {
+      if (k === 'beatTracks' && st.beatPattern === 'emoji') continue;   // made from the object again
+      if (JSON.stringify(st[k]) !== JSON.stringify(DEF[k])) d[k] = st[k];
+    }
+    d.layers = LAYERS.map(l => l[0]).filter(k => on[k]);
+    return d;
+  }
+  const seedComment = async () => `<!-- Emojitune seed (paste it into the Seed field, or add ?seed=… to the address): ${pieceNow = await pieceCode()} -->\n`;
+  async function pieceCode() {
+    let n = 1n;
+    for (const b of await zip(new TextEncoder().encode(JSON.stringify(pieceState())), true)) n = (n << 8n) | BigInt(b);
+    return '1' + n.toString();
+  }
+  async function pieceFrom(code) {
+    const ds = String(code).replace(/\D/g, '');
+    if (ds[0] !== '1' || ds.length < 4) throw new Error('not a seed');
+    let n = BigInt(ds.slice(1)); const bytes = [];
+    while (n > 1n) { bytes.unshift(Number(n & 255n)); n >>= 8n; }
+    if (n !== 1n) throw new Error('not a seed');
+    const s = JSON.parse(new TextDecoder().decode(await zip(new Uint8Array(bytes), false)));
+    if (!s || typeof s !== 'object' || !Array.isArray(s.layers)) throw new Error('not a seed');
+    return s;
+  }
+  let pieceNow = '', pieceTimer = 0, pieceHold = false;
+  function showPiece() {   // after each change: the seed field and the address (?seed=…)
+    clearTimeout(pieceTimer);
+    pieceTimer = setTimeout(async () => {
+      if (pieceHold) return;
+      try {
+        pieceNow = await pieceCode();
+        const f = $('pieceCode'); if (f && document.activeElement !== f) f.value = pieceNow;
+        const u = new URL(location.href); u.searchParams.set('seed', pieceNow); history.replaceState(null, '', u);
+      } catch (e) {}
+    }, 250);
+  }
   let lastGen = '', codeEdited = false, phr = null;
   function update() {
     $('curObject').textContent = st.object;
     $('focus').hidden = graphemes(st.object).length < 2;   // only with several characters
+    vcan.style.cursor = $('focus').hidden ? '' : 'grab'; vcan.style.touchAction = $('focus').hidden ? '' : 'none';   // several: drag to reorder
     if (document.activeElement !== $('objectInput')) $('objectInput').value = st.object;   // the text bar shows the object, to edit
     syncLayers();
     phr = phrase();
     makeBeat(false);
+    showPiece();
     drawChips(phr);
     fromObject = derived(phr);
     for (const [k, v] of Object.entries(fromObject)) if (inputs[k]) {
@@ -1335,13 +1403,21 @@ window.emojitune = sound;
 
   // ---- save, load, export ----
   const NAME_OF = new Map(EMOJI.map((e, i) => [e, EMOJI_NAMES[i]]));
+  // the suggested name, compressed: the first letter of every word naming each emoji (🐸🌈 frog, rainbow → fr) and of every word of text (hello world → hw),
+  // then the first letter of every layer and effect in use (melody, echo, reverb → mer); no spaces, dashes or underscores
   function suggestedName(ext = '.html') {
-    const slug = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    // emoji only: the first emoji's name, and "more" if others follow; text: its first word or two
-    const gs = graphemes(st.object).filter(g => !/\s/.test(g)), text = gs.some(g => !isEmoji(g));
-    const head = text ? st.object.split(/\s+/).filter(w => slug(w)).slice(0, 2).join(' ')
-      : (NAME_OF.get(gs[0]) || '') + (gs.length > 1 ? ' more' : '');
-    return [slug(head) || 'sound', ...LAYERS.map(l => l[0]).filter(k => on[k])].join('-') + ext;
+    const ascii = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    const initials = t => ascii(t).split(' ').filter(Boolean).map(w => w[0]).join('');
+    let chars = '', word = '';
+    for (const g of graphemes(st.object).concat(' ')) {   // each emoji by its name; text word by word
+      if (isEmoji(g) || /\s/.test(g)) {
+        chars += initials(word); word = '';
+        if (isEmoji(g)) chars += initials(NAME_OF.get(g) || NAME_OF.get(g.replace(/\uFE0F/g, '')) || '');
+      } else word += g;
+    }
+    const layers = LAYERS.map(l => l[0]).filter(k => on[k]).map(k => k[0]).join('');
+    const fx = [['echo', st.echo > 0], ['reverb', st.reverb > 0], ['drive', st.drive > 0], ['filter', st.filter < 18000], ['crush', st.crush < 16]].filter(f => f[1]).map(f => f[0][0]).join('');
+    return (chars || 'sound') + layers + fx + ext;
   }
   // save into the "emojitune" folder inside Creative Coding; the first save asks for the folder once
   const db = () => new Promise((ok, no) => {
@@ -1395,6 +1471,7 @@ window.emojitune = sound;
   $('save').onclick = async () => {
     let text = $('snippet').textContent;
     if (!text.includes('<!-- Emojitune ©')) text = LICENSE + text;
+    text = text.replace(/^(<!-- Emojitune ©[^\n]*\n)(<!-- Emojitune seed[^\n]*\n)?/, '$1' + await seedComment());   // the seed, under the license
     const s = await askSave('Save in emojitune as:', '.html');
     if (!s) return;
     try { await writeFile(s.dir, s.name, new Blob([text], { type: 'text/html' }), $('save'), 'Save'); } catch (e) { alert('Could not save: ' + e.message); }
@@ -1436,7 +1513,7 @@ window.emojitune = sound;
   }
   // a saved HTML whose code isn't what its settings make (edited by hand, or from an older Emojitune) comes back as it was
   function adoptCode(text) {
-    const code = text.replace(/^<!-- (?:Emojitune|Soundscope) ©[^\n]*\n/, '');
+    const code = text.replace(/^<!-- (?:Emojitune|Soundscope) ©[^\n]*\n/, '').replace(/^<!-- Emojitune seed[^\n]*\n/, '');
     const strip = t => t.replace(/\s*<!-- (?:Emojitune|Soundscope) settings[\s\S]*$/, '').trim();
     if (strip(code) === strip(lastGen)) return false;
     codeEdited = true;
@@ -1463,7 +1540,7 @@ window.emojitune = sound;
   };
 
   // the settings ride along in exported sound and video files (a chunk the players skip), so Load can bring the piece back
-  const metaBytes = () => new TextEncoder().encode(stateComment().trim());
+  const metaBytes = async () => new TextEncoder().encode(await seedComment() + stateComment().trim());
   function wavBlob(buf, meta) {
     const ch = buf.numberOfChannels, n = buf.length, data = new DataView(new ArrayBuffer(44 + n * ch * 2));
     const pad = meta.length % 2, extra = 8 + meta.length + pad;
@@ -1489,7 +1566,7 @@ window.emojitune = sound;
     if (!(secs > 0)) { alert('Enter a duration in seconds.'); return; }
     flushLoad();
     if (!engine) { alert('The code has an error, so there is nothing to render.'); return; }
-    const meta = metaBytes();
+    const meta = await metaBytes();
     const s = await askSave('Save the sound in emojitune as:', '.wav');
     if (!s) return;
     const btn = $('wav'); btn.disabled = true; btn.textContent = '…';
@@ -1513,7 +1590,7 @@ window.emojitune = sound;
     const ext = type.startsWith('video/mp4') ? '.mp4' : '.webm';
     ensureAudio(); flushLoad();
     if (!engine) { alert('The code has an error, so there is nothing to record.'); return; }
-    const meta = metaBytes();
+    const meta = await metaBytes();
     const s = await askSave('Save the video in emojitune as:' + (ext === '.webm' ? ' (this browser records WebM, not MP4)' : ''), ext);
     if (!s) return;
     const btn = $('video'); btn.disabled = true;
@@ -1642,6 +1719,17 @@ window.emojitune = sound;
     }
     // several characters: the one playing now (A.now, its place in the object) stands out; the others keep still
     const n = gs.length, now = A.now == null ? -1 : A.now;
+    if (A.drag) {   // being reordered: in a row, the one dragged under the pointer, the others making room where it would go
+      const gap = W * 0.9 / n, size = Math.min(gap * 0.95, H * 0.3), to = Math.max(0, Math.min(n - 1, Math.floor((A.drag.x - W * 0.05) / gap)));
+      const order = gs.map((c, i) => i).filter(i => i !== A.drag.from);
+      order.splice(to, 0, A.drag.from);
+      g.font = size + 'px ' + EF;
+      order.forEach((i, slot) => { if (i !== A.drag.from && !/\s/.test(gs[i])) g.fillText(gs[i], W * 0.05 + gap * (slot + 0.5), H / 2); });
+      g.globalAlpha = 0.85; g.font = size * 1.25 + 'px ' + EF;
+      g.fillText(gs[A.drag.from], A.drag.x, A.drag.y);
+      g.globalAlpha = 1;
+      return;
+    }
     if (V.focus === 'front') {   // on a ring seen from the front: the one playing turns to the front, the others go round behind it
       const ring = g.ssRing || (g.ssRing = { at: Math.max(0, now) });
       if (now >= 0) { let d = now - ring.at; d -= n * Math.round(d / n); ring.at += d * 0.12; }
@@ -1695,7 +1783,7 @@ window.emojitune = sound;
     }
     const M = engine && engine.S && engine.S.melody, live = !!(playing && analyser);
     if (live) { analyser.getFloatTimeDomainData(td); analyser.getByteFrequencyData(fd); }
-    emojituneDraw(g, W, H, { object: st.object, bg: st.bg, viz: st.viz, focus: st.focus }, { td, fd, live, color: nowNote >= 0 && M && M.notes[nowNote] ? M.notes[nowNote].c : null, now: nowChar });
+    emojituneDraw(g, W, H, { object: st.object, bg: st.bg, viz: st.viz, focus: st.focus }, { td, fd, live, color: nowNote >= 0 && M && M.notes[nowNote] ? M.notes[nowNote].c : null, now: nowChar, drag: reorder && reorder.moved ? reorder : null });
     g.restore();
   }
   let lastNote = -2, lastStep = -2;
@@ -1831,6 +1919,43 @@ window.emojitune = sound;
   $('objectInput').oninput = e => { st.object = e.target.value; update(); };
   circle.addEventListener('dragover', e => { e.preventDefault(); circle.classList.add('dropOk'); });
   circle.addEventListener('dragleave', () => circle.classList.remove('dropOk'));
+  // reorder: drag a character left or right in the window; the phrase plays in the new order
+  let reorder = null;
+  const canvasPt = e => { const r = vcan.getBoundingClientRect(); return { x: (e.clientX - r.left) * vcan.width / r.width, y: (e.clientY - r.top) * vcan.height / r.height }; };
+  function charAt(p) {   // the character nearest the pointer, as drawn (on the ring, the ones in front first)
+    const gs = graphemes(st.object), n = gs.length, W = vcan.width;
+    let best = -1, bd = Infinity;
+    gs.forEach((c, i) => {
+      if (/\s/.test(c)) return;
+      let x, back = 0;
+      if (st.focus === 'front') { const a = (i - (vctx.ssRing ? vctx.ssRing.at : 0)) / n * 2 * Math.PI; x = W / 2 + Math.sin(a) * W * 0.32; back = (1 - Math.cos(a)) * W * 0.1; }
+      else x = W * 0.05 + W * 0.9 / n * (i + 0.5);
+      const d = Math.abs(x - p.x) + back;
+      if (d < bd) { bd = d; best = i; }
+    });
+    return best;
+  }
+  vcan.addEventListener('pointerdown', e => {
+    if (galleryTimer || e.button || graphemes(st.object).length < 2) return;
+    const p = canvasPt(e), i = charAt(p);
+    if (i < 0) return;
+    reorder = { from: i, x: p.x, y: p.y, x0: e.clientX, moved: false };
+    vcan.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  vcan.addEventListener('pointermove', e => {
+    if (!reorder) return;
+    const p = canvasPt(e); reorder.x = p.x; reorder.y = p.y;
+    if (Math.abs(e.clientX - reorder.x0) > 4) reorder.moved = true;
+  });
+  vcan.addEventListener('pointerup', () => {
+    const r = reorder; reorder = null;
+    if (!r || !r.moved) return;
+    const gs = graphemes(st.object), n = gs.length, gap = vcan.width * 0.9 / n, to = clamp(Math.floor((r.x - vcan.width * 0.05) / gap), 0, n - 1);
+    if (to === r.from) return;
+    const [c] = gs.splice(r.from, 1); gs.splice(to, 0, c);
+    st.object = gs.join(''); update();
+  });
+  vcan.addEventListener('pointercancel', () => { reorder = null; });
   circle.addEventListener('drop', e => { e.preventDefault(); circle.classList.remove('dropOk'); const t = e.dataTransfer.getData('text/plain'); if (t) pickObject(t, true); });
 
   // ---- randomize and reset ----
@@ -1959,6 +2084,8 @@ window.emojitune = sound;
 
   // ---- start ----
   st.object = pick(EMOJI);
+  const linked = new URLSearchParams(location.search).get('seed');   // a link with a seed opens its piece
+  if (linked) { pieceHold = true; pieceFrom(linked).then(s => { pieceHold = false; setState(s); }, () => { pieceHold = false; setStatus('The seed in this link does not hold a piece'); showPiece(); }); }
   setPage(1);
   makeBeat(true);
   refreshInputs();
