@@ -104,6 +104,12 @@
   #allEmoji { height: 100%; display: flex; flex-direction: column; }
   #allEmoji[hidden] { display: none; }
   #emojiGrid[hidden] { display: none; }
+  /* favorites: the emoji picked most, two rows, kept in this browser */
+  #favPanel { flex: none; padding: 4px 6px 6px; display: flex; flex-direction: column; gap: 2px; }
+  #favPanel h3 { margin: 0; font-size: 13px; letter-spacing: 0.04em; }
+  #favGrid { display: grid; grid-auto-rows: 56px; height: 112px; overflow: hidden; justify-content: center; }
+  #favGrid span { width: 56px; height: 56px; font-size: 42px; line-height: 56px; text-align: center; cursor: pointer; user-select: none; }
+  #favGrid .hint { grid-column: 1 / -1; width: auto; height: auto; font-size: 13px; line-height: 1.4; color: #888; cursor: default; align-self: center; padding: 0 6px; }
   #allTabs, #allTones { flex: none; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px; padding: 4px; }
   #allTones { border-bottom: 3px solid #fff; padding-top: 0; }
   #allTabs button, #allTones button { font-size: 20px; line-height: 1; padding: 4px; background: none; border: 2px solid transparent; border-radius: 6px; }
@@ -239,6 +245,7 @@
   </div>
   <div class="col" id="colR">
     <section class="panel" id="emojiPanel"><div id="emojiGrid"></div><div id="allEmoji" hidden><div id="allTabs"></div><div id="allTones"></div><div id="allScroll"></div></div></section>
+    <section class="panel" id="favPanel"><h3 title="The emoji you pick most, kept in this browser">Favorites</h3><div id="favGrid"></div></section>
     <section class="panel" id="emojiTools">
       <div class="etRow">
         <button id="randomEmoji" title="Random emoji">🎲 Random emoji</button>
@@ -1707,7 +1714,37 @@ window.soundscope = sound;
   }
 
   // ---- object: the emoji panel, typing, dropping ----
-  function pickObject(t, start) { st.object = $('addMode').checked && start ? st.object + t : t; update(); if (start && !playing) setPlaying(true); }
+  function pickObject(t, start, random) {
+    st.object = $('addMode').checked && start ? st.object + t : t;
+    if (start && !random) useEmoji(t);
+    update(); if (start && !playing) setPlaying(true);
+  }
+  // ---- favorites: every emoji picked (clicked, dropped) counts; the most picked fill two rows, kept in this browser ----
+  const FAV_KEY = 'soundscope-favorites';
+  let favs = {};
+  try { favs = JSON.parse(localStorage.getItem(FAV_KEY)) || {}; } catch (e) { favs = {}; }
+  function useEmoji(t) {
+    const now = Date.now();
+    for (const g of graphemes(t)) if (isEmoji(g)) { const f = favs[g] || [0, 0]; favs[g] = [f[0] + 1, now]; }
+    try { localStorage.setItem(FAV_KEY, JSON.stringify(favs)); } catch (e) {}
+    fillFavs();
+  }
+  function fillFavs() {
+    const box = $('favGrid'), cols = Math.max(1, Math.floor(box.clientWidth / 56));
+    box.style.gridTemplateColumns = `repeat(${cols}, 56px)`;
+    box.innerHTML = '';
+    const top = Object.entries(favs).sort((a, b) => b[1][0] - a[1][0] || b[1][1] - a[1][1]).slice(0, cols * 2);   // most picked first; ties, the latest
+    if (!top.length) { box.innerHTML = '<span class="hint">The emoji you pick most will gather here.</span>'; return; }
+    for (const [e, [n]] of top) {
+      const s = document.createElement('span');
+      s.textContent = e;
+      s.title = (NAME_OF.get(e) || '') + ' (picked ' + n + (n === 1 ? ' time)' : ' times)');
+      s.onclick = () => pickObject(e, true);
+      s.draggable = true;
+      s.ondragstart = ev => { ev.dataTransfer.setData('text/plain', e); ev.dataTransfer.effectAllowed = 'copy'; };
+      box.appendChild(s);
+    }
+  }
   $('backspace').onclick = () => { st.object = graphemes(st.object).slice(0, -1).join(''); update(); };
   $('clearObject').onclick = () => { st.object = ''; update(); $('objectInput').focus(); };
   // all emoji, in the groups of a phone's emoji keyboard, with one skin tone chosen for all
@@ -1788,7 +1825,7 @@ window.soundscope = sound;
     fill($('emojiGrid'));
   }
   $('reloadEmoji').onclick = () => { if (!$('allEmoji').hidden) showAll(false); else fillAll(); };
-  $('randomEmoji').onclick = () => pickObject(pick(EMOJI), true);
+  $('randomEmoji').onclick = () => pickObject(pick(EMOJI), true, true);   // a random emoji isn't a favorite
   $('objectInput').oninput = e => { st.object = e.target.value; update(); };
   circle.addEventListener('dragover', e => { e.preventDefault(); circle.classList.add('dropOk'); });
   circle.addEventListener('dragleave', () => circle.classList.remove('dropOk'));
@@ -1923,8 +1960,8 @@ window.soundscope = sound;
   setPage(1);
   makeBeat(true);
   refreshInputs();
-  fillAll();
-  addEventListener('resize', () => { if ($('allEmoji').hidden) fillAll(); });
+  fillAll(); fillFavs();
+  addEventListener('resize', () => { if ($('allEmoji').hidden) fillAll(); fillFavs(); });
   update();
   frameLoop();
 </script>
