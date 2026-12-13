@@ -227,6 +227,7 @@
         <label class="tbtn" id="addBtn" title="Add: clicked, dropped and random emoji go at the end, to build a phrase, instead of replacing what is there"><input type="checkbox" id="addMode">➕ Add</label>
         <input id="objectInput" type="text" placeholder="enter text" title="The object: type or edit text and emoji here; each character becomes a phrase" spellcheck="false">
         <button id="backspace" title="Remove the last character">⌫</button>
+        <button id="clearObject" title="Clear: remove everything, to start a new phrase">✕</button>
       </div>
     </section>
   </div>
@@ -1264,8 +1265,11 @@ window.soundscope = sound;
   const NAME_OF = new Map(EMOJI.map((e, i) => [e, EMOJI_NAMES[i]]));
   function suggestedName(ext = '.html') {
     const slug = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const words = st.object.split(/\s+/).filter(w => slug(w)).slice(0, 2).join(' ');
-    return [slug(NAME_OF.get(st.object) || words) || 'sound', ...LAYERS.map(l => l[0]).filter(k => on[k])].join('-') + ext;
+    // emoji only: the first emoji's name, and "more" if others follow; text: its first word or two
+    const gs = graphemes(st.object).filter(g => !/\s/.test(g)), text = gs.some(g => !isEmoji(g));
+    const head = text ? st.object.split(/\s+/).filter(w => slug(w)).slice(0, 2).join(' ')
+      : (NAME_OF.get(gs[0]) || '') + (gs.length > 1 ? ' more' : '');
+    return [slug(head) || 'sound', ...LAYERS.map(l => l[0]).filter(k => on[k])].join('-') + ext;
   }
   // save into the "soundscope" folder inside Creative Coding; the first save asks for the folder once
   const db = () => new Promise((ok, no) => {
@@ -1648,7 +1652,8 @@ window.soundscope = sound;
 
   // ---- object: the emoji panel, typing, dropping ----
   function pickObject(t, start) { st.object = $('addMode').checked && start ? st.object + t : t; update(); if (start && !playing) setPlaying(true); }
-  $('backspace').onclick = () => { const g = graphemes(st.object); if (g.length > 1) { st.object = g.slice(0, -1).join(''); update(); } };
+  $('backspace').onclick = () => { st.object = graphemes(st.object).slice(0, -1).join(''); update(); };
+  $('clearObject').onclick = () => { st.object = ''; update(); $('objectInput').focus(); };
   // all emoji, in the groups of a phone's emoji keyboard, with one skin tone chosen for all
   const GROUPS = [['😀', 'Smileys & People', '😀', '🐵'], ['🐻', 'Animals & Nature', '🐵', '🍇'], ['🍔', 'Food & Drink', '🍇', '🌍'], ['⚽', 'Activity', '🎃', '👓'],
     ['🚗', 'Travel & Places', '🌍', '🎃'], ['💡', 'Objects', '👓', '🏧'], ['🔣', 'Symbols', '🏧', '🏁'], ['🏳️', 'Flags', '🏁', '🏻']];
@@ -1728,7 +1733,7 @@ window.soundscope = sound;
   }
   $('reloadEmoji').onclick = () => { if (!$('allEmoji').hidden) showAll(false); else fillAll(); };
   $('randomEmoji').onclick = () => pickObject(pick(EMOJI), true);
-  $('objectInput').oninput = e => { if (e.target.value) { st.object = e.target.value; update(); } };
+  $('objectInput').oninput = e => { st.object = e.target.value; update(); };
   circle.addEventListener('dragover', e => { e.preventDefault(); circle.classList.add('dropOk'); });
   circle.addEventListener('dragleave', () => circle.classList.remove('dropOk'));
   circle.addEventListener('drop', e => { e.preventDefault(); circle.classList.remove('dropOk'); const t = e.dataTransfer.getData('text/plain'); if (t) pickObject(t, true); });
