@@ -195,6 +195,7 @@
   .xrow { display: flex; align-items: center; gap: 6px; margin: 8px 0; }
   .xrow label { width: 5.5em; flex: none; }
   .xrow button, .xrow select { font-size: 15px; padding: 4px 8px; }
+  #secs.auto { color: #07c; }
 </style>
 </head>
 <body>
@@ -280,7 +281,7 @@
 
 <div class="modal" id="exportModal"><div class="box" id="exportBox"><button class="close" id="exportClose" aria-label="Close">✕</button><h2>Save &amp; export</h2>
   <div class="xrow"><label>HTML</label><button id="save" title="Save the HTML as a file">Save</button><button id="load" title="Open anything saved or exported from Emojitune (HTML, WAV, MP4, WebM)">Load</button></div>
-  <div class="xrow"><label title="Duration in seconds (WAV and MP4)">Seconds</label><input id="secs" type="number" min="0.1" step="any" value="10" title="Duration in seconds (WAV and MP4)"></div>
+  <div class="xrow"><label title="Duration in seconds (WAV and MP4)">Seconds</label><input id="secs" class="auto" type="number" min="0.1" step="any" value="10" title="Duration in seconds (WAV and MP4). It follows the piece's full duration (blue) until you type your own; empty it to follow again."></div>
   <div class="xrow"><label>Sound</label><button id="wav" title="Render the sound as a WAV file (faster than real time)">WAV</button></div>
   <div class="xrow"><label>Video</label><button id="video" title="Record the window and the sound as an MP4 video (records in real time)">MP4</button><select id="videoRes" title="Video resolution (height)"><option value="480">480p</option><option value="720">720p</option><option value="1080" selected>1080p</option><option value="1440">1440p</option><option value="2160">4k</option></select></div>
 </div></div>
@@ -1409,9 +1410,12 @@ window.emojitune = sound;
     for (const [n, d] of P.slice(1)) { num = num / gcd(num, n) * n; den = gcd(den, d); if (num / den > 1e7) return Infinity; }
     return num / den * 60 / (S.tempo || 100);
   }
+  let secsAuto = true;   // the Seconds box follows the duration until a length is typed; emptied, it follows again
+  $('secs').addEventListener('input', () => { secsAuto = $('secs').value.trim() === ''; $('secs').classList.toggle('auto', secsAuto); if (secsAuto) update(); });
   function gcd(a, b) { while (b) [a, b] = [b, a % b]; return a; }
   function showDuration(S) {
     const t = pieceSeconds(S), el = $('duration');
+    if (secsAuto && t > 0 && isFinite(t)) $('secs').value = +t.toFixed(2);   // the export length follows the full duration
     if (t == null) { el.textContent = ''; return; }
     if (!isFinite(t) || t >= 360000) { el.textContent = '⏱ 100h+'; return; }
     const r = Math.round(t * 10) / 10, h = Math.floor(r / 3600), m = Math.floor(r % 3600 / 60), sec = r % 60, pad = x => String(x).padStart(2, '0');
