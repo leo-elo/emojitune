@@ -195,6 +195,11 @@
           <option value="rings">Rings</option>
           <option value="none">Emoji</option>
         </select>
+        <select id="focus" title="With several characters, how the one playing now stands out: it grows, turns to the front of a ring, or shakes while the others keep still">
+          <option value="grow">Grow</option>
+          <option value="front">To the front</option>
+          <option value="vibrate">Vibrate</option>
+        </select>
         <select id="shape" title="Window shape">
           <option value="circle">Circle</option>
           <option value="square">Square</option>
@@ -528,7 +533,7 @@
 
 
   const DEF = {
-    object: '🎹', shape: 'square', bg: '#ffffff', viz: 'wave', exportMode: 'window',
+    object: '🎹', shape: 'square', bg: '#ffffff', viz: 'wave', focus: 'grow', exportMode: 'window',
     tempo: 100, bars: 2, volume: 80, seed: 1,
     echo: 15, echoTime: 0.75, reverb: 25, size: 2.5, drive: 0, filter: 18000, crush: 16,
     melScale: 'colors', melOrder: 'map', melNotes: 10, melLen: 1, melOct: 0, melVol: 80,
@@ -659,6 +664,7 @@
     for (const b of document.querySelectorAll('#moves input')) { b.checked = !!on[b.value]; $('g_' + b.value).hidden = !on[b.value]; }
     $('shape').value = st.shape; setShape(st.shape);
     $('vizMode').value = st.viz;
+    $('focus').value = st.focus;
     $('exportMode').value = st.exportMode;
     $('bgPick').value = /^#[0-9a-f]{6}$/i.test(st.bg) ? st.bg : '#ffffff'; $('bgCode').value = st.bg;
     $('circle').style.background = st.bg;
@@ -1101,7 +1107,7 @@
       const ss = [...new Set(ph.notes.map(n => n.s).filter(Boolean))];
       const tones = Object.fromEntries(ss.map(c => [c, c === '␣' ? objectTone('light') : toneOf(c, 'light')]));
       S.melody = Object.assign({ vol: st.melVol / 100, len: ph.len }, ss.length > 1 ? { tones } : { tone: ss.length ? tones[ss[0]] : copy(PLAIN) },
-        { notes: ph.notes.map(n => Object.assign({ t: n.t / 4, d: n.d16 / 4, n: noteName(n.m), v: n.v, c: n.c }, n.p ? { p: n.p } : {}, n.s ? { s: n.s } : {})) });
+        { notes: ph.notes.map(n => Object.assign({ t: n.t / 4, d: n.d16 / 4, n: noteName(n.m), v: n.v, c: n.c }, n.p ? { p: n.p } : {}, n.s ? { s: n.s } : {}, ph.grouped ? { k: n.k } : {})) });
     }
     if (on.drone) S.drone = { tone: objectTone('hue'), notes: ph.drone.map((pc, i) => noteName((i ? 48 : 36) + 12 * O + pc)), ...(ph.amounts ? { amounts: ph.amounts } : {}), motion: st.droneMotion, detune: st.droneDetune, vol: st.droneVol / 100 };
     if (on.bass) {   // the lowest note at each start in the phrase, held until the next
@@ -1164,7 +1170,7 @@ window.soundscope = sound;
 <script>
 (() => {
 ${head}
-const V = ${pretty({ object: st.object, bg: st.bg, viz: st.viz })};
+const V = ${pretty({ object: st.object, bg: st.bg, viz: st.viz, focus: st.focus })};
 const draw = ${soundscopeDraw.toString()};
 const box = document.currentScript.previousElementSibling, cv = box.firstElementChild, g = cv.getContext('2d');
 let ctx, an, td, fd, playing;
@@ -1182,13 +1188,19 @@ box.onclick = () => {
   const r = window.devicePixelRatio || 1, W = Math.round(box.clientWidth * r), H = Math.round(box.clientHeight * r);
   if (!W || !H) return;
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-  let color = null;
+  let color = null, now = -1;
   if (playing) {
     an.getFloatTimeDomainData(td); an.getByteFrequencyData(fd);
     const M = S.melody, b = playing.from + (ctx.currentTime - playing.t0) / playing.spb;
-    if (M && M.notes && M.len > 0) { const p = b % M.len, n = M.notes.find(n => p >= n.t && p < n.t + n.d); if (n) color = n.c; }
+    if (M && M.notes && M.len > 0) {
+      const p = b % M.len, n = M.notes.find(n => p >= n.t && p < n.t + n.d);
+      if (n) color = n.c;
+      let last = null;   // the character playing: the one whose note started last
+      for (const x of M.notes) if (x.k != null && x.s !== '␣' && p >= x.t && p < x.t + x.d && (!last || x.t > last.t)) last = x;
+      if (last) now = last.k;
+    }
   }
-  draw(g, W, H, V, { td, fd, live: !!playing, color });
+  draw(g, W, H, V, { td, fd, live: !!playing, color, now });
 })();
 window.soundscope = sound;
 })();
@@ -1247,6 +1259,7 @@ window.soundscope = sound;
   let lastGen = '', codeEdited = false, phr = null;
   function update() {
     $('curObject').textContent = st.object;
+    $('focus').hidden = graphemes(st.object).length < 2;   // only with several characters
     if (document.activeElement !== $('objectInput')) $('objectInput').value = st.object;   // the text bar shows the object, to edit
     phr = phrase();
     makeBeat(false);
@@ -1522,6 +1535,7 @@ window.soundscope = sound;
   addEventListener('resize', () => setShape(st.shape));
   $('shape').onchange = e => { setShape(e.target.value); update(); };
   $('vizMode').onchange = e => { st.viz = e.target.value; update(); };
+  $('focus').onchange = e => { st.focus = e.target.value; update(); };
   $('exportMode').onchange = e => { st.exportMode = e.target.value; update(); };
   function setBg(c) { st.bg = c; circle.style.background = c; update(); }
   $('bgPick').oninput = e => { $('bgCode').value = e.target.value; setBg(e.target.value); };
@@ -1563,20 +1577,58 @@ window.soundscope = sound;
       }
       g.stroke();
     }
-    let size = Math.min(W, H) * 0.3 * (1 + Math.min(1, level * 3) * 0.5);
-    g.font = size + 'px ' + EF;
-    const tw = g.measureText(V.object).width;
-    if (tw > W * 0.9) { size *= W * 0.9 / tw; g.font = size + 'px ' + EF; }
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = fg;
-    g.fillText(V.object, W / 2, H / 2);
+    const pulse = 1 + Math.min(1, level * 3) * 0.5;
+    const gs = window.Intl && Intl.Segmenter ? [...new Intl.Segmenter().segment(V.object)].map(s => s.segment) : Array.from(V.object);
+    if (gs.length < 2) {
+      let size = Math.min(W, H) * 0.3 * pulse;
+      g.font = size + 'px ' + EF;
+      const tw = g.measureText(V.object).width;
+      if (tw > W * 0.9) { size *= W * 0.9 / tw; g.font = size + 'px ' + EF; }
+      g.fillText(V.object, W / 2, H / 2);
+      return;
+    }
+    // several characters: the one playing now (A.now, its place in the object) stands out; the others keep still
+    const n = gs.length, now = A.now == null ? -1 : A.now;
+    if (V.focus === 'front') {   // on a ring seen from the front: the one playing turns to the front, the others go round behind it
+      const ring = g.ssRing || (g.ssRing = { at: Math.max(0, now) });
+      if (now >= 0) { let d = now - ring.at; d -= n * Math.round(d / n); ring.at += d * 0.12; }
+      const big = Math.min(W, H) * 0.32;
+      gs.map((c, i) => { const a = (i - ring.at) / n * 2 * Math.PI; return { c, i, x: Math.sin(a), z: Math.cos(a) }; })
+        .sort((p, q) => p.z - q.z).forEach(it => {
+          if (/\s/.test(it.c)) return;
+          const depth = (it.z + 1) / 2;
+          g.globalAlpha = 0.2 + 0.8 * depth;
+          g.font = big * (0.3 + 0.7 * depth) * (it.i === now ? pulse : 1) + 'px ' + EF;
+          g.fillText(it.c, W / 2 + it.x * W * 0.32, H / 2 + it.z * H * 0.08);
+        });
+      g.globalAlpha = 1;
+      return;
+    }
+    const gap = W * 0.9 / n, size = Math.min(gap * 0.95, H * 0.3);
+    gs.forEach((c, i) => {
+      if (/\s/.test(c)) return;
+      let sz = size, x = W * 0.05 + gap * (i + 0.5), y = H / 2;
+      if (i === now) {
+        if (V.focus === 'vibrate') { const j = size * (0.05 + Math.min(1, level * 3) * 0.15); x += (Math.random() * 2 - 1) * j; y += (Math.random() * 2 - 1) * j; }
+        else sz = Math.min(size * 1.8 * pulse, H * 0.6);   // grow
+      }
+      g.font = sz + 'px ' + EF;
+      g.fillText(c, x, y);
+    });
   }
   // what is playing now: the melody note (its color) and the beat step
-  let nowNote = -1, nowStep = -1;
+  let nowNote = -1, nowStep = -1, nowChar = -1;
   function track() {
-    nowNote = -1; nowStep = -1;
+    nowNote = -1; nowStep = -1; nowChar = -1;
     if (!handle || !engine || !engine.S) return;
     const b = currentBeat(), M = engine.S.melody;
-    if (M && M.notes && M.len > 0) { const p = b % M.len; nowNote = M.notes.findIndex(n => p >= n.t && p < n.t + n.d); }
+    if (M && M.notes && M.len > 0) {
+      const p = b % M.len; nowNote = M.notes.findIndex(n => p >= n.t && p < n.t + n.d);
+      let last = null;   // the character playing: the one whose note started last
+      for (const x of M.notes) if (x.k != null && x.s !== '␣' && p >= x.t && p < x.t + x.d && (!last || x.t > last.t)) last = x;
+      if (last) nowChar = last.k;
+    }
     nowStep = Math.floor(b * 4 + 1e-6);
   }
   function drawScene(g, W, H, forVideo) {
@@ -1591,7 +1643,7 @@ window.soundscope = sound;
     }
     const M = engine && engine.S && engine.S.melody, live = !!(playing && analyser);
     if (live) { analyser.getFloatTimeDomainData(td); analyser.getByteFrequencyData(fd); }
-    soundscopeDraw(g, W, H, { object: st.object, bg: st.bg, viz: st.viz }, { td, fd, live, color: nowNote >= 0 && M && M.notes[nowNote] ? M.notes[nowNote].c : null });
+    soundscopeDraw(g, W, H, { object: st.object, bg: st.bg, viz: st.viz, focus: st.focus }, { td, fd, live, color: nowNote >= 0 && M && M.notes[nowNote] ? M.notes[nowNote].c : null, now: nowChar });
     g.restore();
   }
   let lastNote = -2, lastStep = -2;
@@ -1722,11 +1774,11 @@ window.soundscope = sound;
   };
   $('randomAll').onclick = () => {
     st.shape = pick(Object.keys(SHAPES)); st.bg = randomColor(); st.viz = pick(['wave', 'bars', 'rings']);
-    st.object = pick(EMOJI);
+    st.object = Array.from({ length: 1 + Math.floor(Math.random() * 3) }, () => pick(EMOJI)).join('');   // one, two or three emoji
     $('randomTools').onclick();
   };
   $('resetAll').onclick = () => {
-    const keep = { object: st.object, shape: st.shape, bg: st.bg, viz: st.viz, exportMode: st.exportMode };
+    const keep = { object: st.object, shape: st.shape, bg: st.bg, viz: st.viz, focus: st.focus, exportMode: st.exportMode };
     st = Object.assign(copy(DEF), keep);
     on = Object.fromEntries(LAYERS.map(([k]) => [k, !!DEF_ON[k]]));
     makeBeat(true); refreshInputs(); update();
