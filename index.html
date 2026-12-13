@@ -666,10 +666,14 @@
   }
   $('seedLine').appendChild(seedRow());   // in Save & export
   function buildRows(parent, specs) { for (const s of specs) parent.appendChild(s.kind === 'num' ? numRow(s) : s.kind === 'sel' ? selRow(s) : textRow(s)); }
-  // the seed: the whole piece as one number (see "the piece as one number"); paste one and press Return to rebuild that piece; 🎲 is a new take of the random choices
+  // the seed: the whole piece as one number (see "the piece as one number"); paste one and press Return to rebuild that piece
   function seedRow() {
-    const d = row(`<label for="pieceCode" title="The whole piece as one number: every choice and setting. Paste a seed here to rebuild its piece.">Seed</label><input id="pieceCode" type="text" inputmode="numeric" spellcheck="false" autocomplete="off" title="The whole piece as one number: every choice and setting. Paste a seed here (or open a link with one) to rebuild its piece."><button title="A new take of the random choices (drum chance steps, the random arpeggio, the grain of the noise and reverb)">🎲</button>`);
-    const [, inp, dice] = d.children;
+    const d = row(`<label for="pieceCode" title="The whole piece as one number: every choice and setting. Paste a seed here to rebuild its piece.">Seed</label><input id="pieceCode" type="text" inputmode="numeric" spellcheck="false" autocomplete="off" title="The whole piece as one number: every choice and setting. Paste a seed here (or open a link with one) to rebuild its piece."><button title="Copy the seed">Copy</button>`);
+    const [, inp, copyBtn] = d.children;
+    copyBtn.onclick = async () => {   // the seed as it is now, worked out fresh
+      try { await navigator.clipboard.writeText(pieceNow = await pieceCode()); copyBtn.textContent = 'Copied'; } catch (e) { copyBtn.textContent = 'Can\'t copy'; }
+      setTimeout(() => copyBtn.textContent = 'Copy', 1200);
+    };
     let tried = '';
     const use = async () => {
       const v = inp.value.replace(/\D/g, '');
@@ -682,7 +686,6 @@
     inp.onchange = use;   // Return, or leaving the field
     inp.onpaste = () => setTimeout(use, 0);
     inp.onfocus = () => inp.select();
-    dice.onclick = () => { st.seed = rnd(1, 99999); update(); };
     return d;
   }
   buildRows($('g_main'), SPEC.main);
