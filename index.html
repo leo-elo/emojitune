@@ -122,6 +122,8 @@
   #topRow { flex-wrap: wrap; }
   #controls label { width: 5.6em; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #controls input { flex: 1; min-width: 0; }
+  #controls input.auto { color: #7fdcff; }
+  .swatch { display: inline-block; flex: none; width: 16px; height: 16px; border: 1px solid #888; }
   #controls button, #controls select, #controls input { font-size: 15px; padding: 4px 5px; box-sizing: border-box; }
   #controls select { flex: none; width: 5.2em; }
   #controls select.wide { flex: 1; width: auto; min-width: 0; }
@@ -157,8 +159,6 @@
     background: #fff; color: #000; padding: 24px 28px; font: 15px/1.5 ui-monospace, Menlo, Consolas, "Courier New", monospace; border-radius: 6px; }
   .modal h2 { margin-top: 0; }
   .modal .close { position: absolute; top: 8px; right: 10px; font-size: 18px; border: none; background: none; }
-  #pickList { display: flex; flex-wrap: wrap; gap: 8px; }
-  #pickList button { font-size: 16px; padding: 6px 10px; }
 </style>
 </head>
 <body>
@@ -210,7 +210,7 @@
       </div>
     </section>
     <section class="panel" id="snippetBox">
-      <div id="snippetHead"><span title="Paste the code into the body of any page.">HTML</span><select id="exportMode" title="What the code (and Save) holds: the window with its sound, or only the sound with a play button"><option value="window">Sound + window</option><option value="sound">Sound only</option></select><button id="editCode" title="Edit the code by hand; your changes play as you type">Edit</button><button id="copy" title="Copy the code">Copy</button><button id="save" title="Save the HTML as a file">Save</button><button id="load" title="Open anything saved or exported from Soundscope (HTML, WAV, MP4, WebM), or La Calle Está Dura (lacalle.html) to import its music">Load</button><button id="wav" title="Render the sound as a WAV file (faster than real time)">WAV</button><button id="video" title="Record the window and the sound as an MP4 video (records in real time)">MP4</button><input id="secs" type="number" min="0.1" step="any" value="10" title="Duration in seconds (WAV and MP4)"><select id="videoRes" title="Video resolution (height)"><option value="480">480p</option><option value="720">720p</option><option value="1080" selected>1080p</option><option value="1440">1440p</option><option value="2160">4k</option></select><span id="status"></span><input id="loadFile" type="file" accept=".html,.htm,.wav,.mp4,.webm,text/html,audio/wav,video/mp4,video/webm" hidden></div>
+      <div id="snippetHead"><span title="Paste the code into the body of any page.">HTML</span><select id="exportMode" title="What the code (and Save) holds: the window with its sound, or only the sound with a play button"><option value="window">Sound + window</option><option value="sound">Sound only</option></select><button id="editCode" title="Edit the code by hand; your changes play as you type">Edit</button><button id="copy" title="Copy the code">Copy</button><button id="save" title="Save the HTML as a file">Save</button><button id="load" title="Open anything saved or exported from Soundscope (HTML, WAV, MP4, WebM)">Load</button><button id="wav" title="Render the sound as a WAV file (faster than real time)">WAV</button><button id="video" title="Record the window and the sound as an MP4 video (records in real time)">MP4</button><input id="secs" type="number" min="0.1" step="any" value="10" title="Duration in seconds (WAV and MP4)"><select id="videoRes" title="Video resolution (height)"><option value="480">480p</option><option value="720">720p</option><option value="1080" selected>1080p</option><option value="1440">1440p</option><option value="2160">4k</option></select><span id="status"></span><input id="loadFile" type="file" accept=".html,.htm,.wav,.mp4,.webm,text/html,audio/wav,video/mp4,video/webm" hidden></div>
       <pre id="snippet"></pre>
     </section>
     <div id="codeEditor"><div id="codeEditorHead"><span>Edit code</span><button id="codeEditorClose" title="Close the editor (your edits stay)">✕</button></div><textarea id="codeText" spellcheck="false"></textarea></div>
@@ -243,20 +243,12 @@
     <p>Soundscope is a browser based tool for making sound and music, in normal and weird ways, using only code.</p>
     <p>Pick an emoji and Soundscope reads it as a graphic score. Every patch of color is a note: across the emoji is time, so each shape starts at its left edge and lasts as long as it is wide, and shapes side by side sound together. The color's hue is the pitch (on Scriabin's circle of colors and fifths), its lightness and its height on the emoji the register, its size and saturation how loud it plays, and its place left or right where it sounds. Other readings play one note per color, in turn, as long as its share of the emoji.</p>
     <p>Text, in any script, is read by the shapes of its letters and symbols: each separate stroke is a note, set by its height in the line; holes (as in o, a, B, 8) add harmony; lopsided letters bend off the scale; wide letters last longer and inky ones are louder. The last letter of each word is held, spaces breathe, punctuation rests, and the line moves from left to right. What was read is written into the code and kept in saved files, so a piece plays the same on any computer.</p>
-    <p>Layers add drones, bass, beats, arpeggios, bytebeat formulas, endlessly rising Shepard tones, noise, the chaos of the logistic map and glitches. The Beat layer is a step sequencer with the drum kit of <i>La Calle Está Dura</i>, and Load imports that game's music so it can be edited here.</p>
+    <p>Layers add drones, bass, beats, arpeggios, bytebeat formulas, endlessly rising Shepard tones, noise, the chaos of the logistic map and glitches. The Beat layer is a step sequencer whose drums are made from the phrase.</p>
     <p>I vibe coded it using Claude Opus 5.5 and will continue to develop it, modifying and adding tools as I see fit and as new needs emerge.</p>
     <p>Click 🖼️ for gallery mode: it goes fullscreen and plays a new random piece every 10 seconds. Click, or press Return, Space or the right arrow, for the next one; Esc keeps the current one in the tools.</p>
     <p>You can also save and load pieces, copy the code to your clipboard, and export the sound as WAV or as a video.</p>
     <p>Enjoy!</p>
     <p><i>Soundscope</i> © 2026 by <a href="https://leonardoflores.net" target="_blank" rel="noopener">Leonardo Flores</a> is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="license noopener">CC BY-NC-SA 4.0</a></p>
-  </div>
-</div>
-<div class="modal" id="pick">
-  <div class="box">
-    <button class="close" id="pickClose" aria-label="Close">×</button>
-    <h2>Import from La Calle Está Dura</h2>
-    <p>Which music?</p>
-    <div id="pickList"></div>
   </div>
 </div>
 <script>
@@ -281,9 +273,6 @@
     const fx = S.fx || {}, spb = 60 / (S.tempo || 100), loop = Math.max(1, S.bars || 1) * 4, seed = S.seed | 0;
     const idx = (b, r) => Math.ceil(b * r - 1e-7);   // first step at or after beat b, at r steps per beat
     const inWin = (b, b0, b1) => b >= b0 - 1e-7 && b < b1 - 1e-7;
-    const BASS = { whole: [[0, 3.8]], half: [[0, 1.8], [2, 1.8]], quarters: [[0, 0.9], [1, 0.9], [2, 0.9], [3, 0.9]],
-      eighths: [[0, 0.45], [0.5, 0.45], [1, 0.45], [1.5, 0.45], [2, 0.45], [2.5, 0.45], [3, 0.45], [3.5, 0.45]],
-      offbeat: [[0.5, 0.4], [1.5, 0.4], [2.5, 0.4], [3.5, 0.4]], gallop: [[0, 0.45], [0.75, 0.2], [1, 0.45], [2, 0.45], [2.75, 0.2], [3, 0.45]] };
 
     // play(ctx, out, from, seconds): starts at beat `from`; live (with a timer) unless `seconds` is given, then all at once (for rendering)
     function play(ctx, out, from, seconds) {
@@ -323,81 +312,33 @@
       const dist = new Float32Array(512);
       for (let i = 0; i < 512; i++) { const x = i * 2 / 512 - 1; dist[i] = (Math.PI + 55) * x / (Math.PI + 55 * Math.abs(x)); }
 
-      // drum kit (the instruments of La Calle Está Dura); f = tuning: Hz, or for the coquí a multiplier
-      const DRUMS = {
-        kick(t, v, d) { let g = G(d); env(g, t, v, 0.32); osc('sine', 155, t, 0.35, g).frequency.exponentialRampToValueAtTime(44, t + 0.06);
-          g = G(d); env(g, t, v * 0.38, 0.022); nz(t, 0.022, filter('highpass', 80, null, g)); },
-        snare(t, v, d) { let g = G(d); env(g, t, v * 0.55, 0.1); osc('triangle', 220, t, 0.12, g).frequency.exponentialRampToValueAtTime(140, t + 0.035);
-          g = G(d); env(g, t, v * 0.95, 0.16); nz(t, 0.2, filter('bandpass', 3800, 0.6, g)); },
-        hat(t, v, d) { const g = G(d); env(g, t, v, 0.036); nz(t, 0.05, filter('highpass', 7500, 1, g)); },
-        rim(t, v, d) { let g = G(d); env(g, t, v, 0.024); osc('triangle', 1400, t, 0.028, g);
-          g = G(d); env(g, t, v * 0.5, 0.02); nz(t, 0.02, filter('highpass', 5500, null, g)); },
-        pandereta(t, v, d, f) { f = f || 280;
-          let g = G(d); env(g, t, v * 0.85, 0.011); nz(t, 0.008, filter('lowpass', f * 3 + v * f * 5, 8 + v * 6, g));
-          const dec = Math.max(0.03, 0.18 - f / 550 * 0.10); g = G(d);
-          g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * 0.7, t + 0.003); g.gain.exponentialRampToValueAtTime(0.001, t + dec);
-          const o = osc('sine', f * 1.08, t, dec + 0.01, g); o.frequency.exponentialRampToValueAtTime(f, t + 0.02); },
-        guitar(t, v, d, f) { f = f || 146.8;
-          const ws = ctx.createWaveShaper(); ws.curve = dist; ws.oversample = '4x';
-          const mid = ctx.createBiquadFilter(); mid.type = 'peaking'; mid.frequency.value = 750; mid.Q.value = 1.2; mid.gain.value = 6;
-          const g = G(d); env(g, t, v, 0.6);
-          ws.connect(mid); mid.connect(filter('lowpass', 3200, null, g));
-          for (const x of [f, f + 1.8, f * 1.5, f * 1.5 + 1.8]) osc('sawtooth', x, t, 0.63, ws);
-          let n = G(d); env(n, t, v * 0.5, 0.016); nz(t, 0.018, filter('bandpass', 3800, 0.9, n));
-          n = G(d); n.gain.setValueAtTime(0, t + 0.006); n.gain.linearRampToValueAtTime(v * 0.07, t + 0.028); n.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
-          nz(t + 0.006, 0.16, filter('bandpass', 1100, 4, n)); },
-        '808'(t, v, d, f) { f = f || 52; const g = G(d); env(g, t, v, 1.1); osc('sine', f * 1.7, t, 1.14, g).frequency.exponentialRampToValueAtTime(f, t + 0.05); },
-        'coqui-co'(t, v, d, p) { p = p || 1; [[900, 820, 1, 0.14, 0.012], [1800, 1640, 0.18, 0.09, 0.012]].forEach(([a, b, k, dur, att]) => {
-          const g = G(d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * k, t + att); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-          osc('sine', a * p, t, dur + 0.02, g).frequency.exponentialRampToValueAtTime(b * p, t + dur); }); },
-        'coqui-kee'(t, v, d, p) { p = p || 1; [[1450, 1680, 1, 0.10, 0.008], [2900, 3360, 0.15, 0.07, 0.008]].forEach(([a, b, k, dur, att]) => {
-          const g = G(d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * k, t + att); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-          osc('sine', a * p, t, dur + 0.02, g).frequency.exponentialRampToValueAtTime(b * p, t + dur); }); },
+      // every sound is a tone made from the object, written out in the score:
+      // { w: the strength of each harmonic (1st, 2nd, …), a: attack, d: decay, s: sustain (0–1), r: release (seconds), n: noise (0–1) }
+      const waves = new Map();
+      const waveOf = tn => {
+        const w = tn && tn.w && tn.w.length ? tn.w : [1], key = w.join(',');
+        let p = waves.get(key);
+        if (!p) { p = ctx.createPeriodicWave(new Float32Array(w.length + 1), Float32Array.from([0].concat(w))); waves.set(key, p); }
+        return p;
       };
-
-      // pitched voices
-      let organ = null;
-      const plucks = new Map();
-      function voice(type, d, f, t, dur, v) {
+      function voice(tn, d, f, t, dur, v) {
         if (t >= end || t + dur < ctx.currentTime - 0.05) return;
-        v = v == null ? 0.7 : v;
-        const g = G(d), stopAt = Math.min(end, t + dur + (type === 'bell' ? 2 : type === 'pluck' ? 1.5 : 0.4));
-        if (type === 'pluck') {   // Karplus-Strong string, computed once per pitch and length
-          const key = Math.round(f * 100) + ':' + Math.round(dur * 100);
-          let buf = plucks.get(key);
-          if (!buf) {
-            const n = Math.floor(sr * Math.min(4, dur + 1.5)), p = Math.max(2, Math.round(sr / f)), a = new Float32Array(n), r = rng(Math.round(f * 7));
-            for (let i = 0; i < p && i < n; i++) a[i] = r() * 2 - 1;
-            for (let i = p; i < n; i++) a[i] = 0.4985 * (a[i - p] + a[i - p + 1]);
-            buf = ctx.createBuffer(1, n, sr); buf.getChannelData(0).set(a); plucks.set(key, buf);
-          }
-          const s = ctx.createBufferSource(); s.buffer = buf; s.connect(g);
-          g.gain.setValueAtTime(v * 0.8, t); g.gain.setTargetAtTime(0, t + dur, 0.08); s.start(t); s.stop(stopAt); return;
-        }
-        if (type === 'bell') {   // FM bell
-          const c = ctx.createOscillator(), m = ctx.createOscillator(), mg = gain(0);
-          c.frequency.value = f; m.frequency.value = f * 3.5;
-          mg.gain.setValueAtTime(f * 2.5, t); mg.gain.exponentialRampToValueAtTime(f * 0.05 + 0.01, t + dur + 1.5);
-          m.connect(mg); mg.connect(c.frequency); c.connect(g);
-          g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * 0.45, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 1.8);
-          c.start(t); m.start(t); c.stop(stopAt); m.stop(stopAt); return;
-        }
-        if (type === 'bass') {   // saw and sine through a closing low-pass
-          const lp = filter('lowpass', f * 8, 4, g);
-          lp.frequency.setValueAtTime(Math.min(f * 8, 4000), t); lp.frequency.setTargetAtTime(f * 2, t, 0.08);
-          osc('sawtooth', f, t, stopAt - t, lp); osc('sine', f, t, stopAt - t, g);
-          g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * 0.5, t + 0.005); g.gain.setTargetAtTime(v * 0.35, t + 0.005, 0.1); g.gain.setTargetAtTime(0, t + dur, 0.04);
-          return;
-        }
-        const o = ctx.createOscillator();
-        if (type === 'organ') {
-          organ = organ || ctx.createPeriodicWave(new Float32Array(9), new Float32Array([0, 1, 0.6, 0.35, 0.25, 0.12, 0.18, 0.05, 0.1]));
-          o.setPeriodicWave(organ); v *= 0.5;
-        } else o.type = ['sine', 'triangle', 'square', 'sawtooth'].includes(type) ? type : 'sine';
-        o.frequency.value = f;
-        if (type === 'square' || type === 'sawtooth') { o.connect(filter('lowpass', Math.min(f * 8, 12000), null, g)); v *= 0.45; } else o.connect(g);
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * 0.6, t + 0.01); g.gain.setTargetAtTime(v * 0.4, t + 0.01, 0.15); g.gain.setTargetAtTime(0, t + dur, 0.06);
-        o.start(t); o.stop(stopAt);
+        tn = tn || {}; v = v == null ? 0.7 : v;
+        const a = Math.max(0.002, tn.a || 0.01), dc = Math.max(0.02, tn.d || 0.3), su = tn.s == null ? 0.5 : tn.s, rl = Math.max(0.02, tn.r || 0.2);
+        const g = G(d), o = ctx.createOscillator(), peak = v * 0.5, off = Math.max(t + a, t + dur);
+        o.setPeriodicWave(waveOf(tn)); o.frequency.value = f; o.connect(g);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a);
+        g.gain.setTargetAtTime(Math.max(0.0001, peak * su), t + a, dc / 3); g.gain.setTargetAtTime(0, off, rl / 3);
+        o.start(t); o.stop(Math.min(end, off + rl * 4));
+        if (tn.n > 0) { const ng = G(d); env(ng, t, v * tn.n * 0.5, a + dc * 0.5); nz(t, a + dc * 0.5 + 0.02, filter('bandpass', Math.min(f * 2, sr / 2 - 100), 1.5, ng)); }
+      }
+      // a drum made from the object: { f: pitch (Hz), drop: how far above it the hit starts, n: noise (0–1), d: decay (s), band: the noise's middle (Hz), w: harmonics }
+      function drum(k, t, v, d) {
+        const f = k.f || 100, dec = Math.max(0.02, k.d || 0.2), n = Math.min(1, Math.max(0, k.n || 0));
+        const g = G(d), o = ctx.createOscillator();
+        o.setPeriodicWave(waveOf(k)); o.frequency.setValueAtTime(f * (k.drop || 1), t); o.frequency.exponentialRampToValueAtTime(f, t + 0.04);
+        env(g, t, v * (1 - n * 0.8), dec); o.connect(g); o.start(t); o.stop(Math.min(end, t + dec + 0.05));
+        if (n > 0) { const ng = G(d); env(ng, t, v * n, dec * 0.7); nz(t, dec, filter('bandpass', Math.min(k.band || f * 4, sr / 2 - 100), 0.9, ng)); }
       }
 
       // ---- the layers: each schedules what falls between two beats ----
@@ -408,17 +349,17 @@
         sched.push((b0, b1) => {
           for (let k = Math.floor(b0 / P); k * P < b1; k++) for (const n of M.notes) {
             const b = k * P + n.t;
-            if (inWin(b, b0, b1)) voice(M.sound, panTo(g, n.p), hz(n.n), at(b), n.d * spb, n.v);
+            if (inWin(b, b0, b1)) voice((M.tones && M.tones[n.s]) || M.tone, panTo(g, n.p), hz(n.n), at(b), n.d * spb, n.v);
           }
         });
       }
       const B = S.bass;
       if (B && B.notes && B.notes.length) {
-        const g = bus(B.vol), pat = BASS[B.pattern] || BASS.quarters;
+        const g = bus(B.vol), P = B.len > 0 ? B.len : loop;
         sched.push((b0, b1) => {
-          for (let bar = Math.floor(b0 / 4); bar * 4 < b1; bar++) {
-            const n = B.notes[bar % B.notes.length];
-            if (n != null) for (const [o, d] of pat) { const b = bar * 4 + o; if (inWin(b, b0, b1)) voice('bass', g, hz(n), at(b), d * spb, 0.8); }
+          for (let k = Math.floor(b0 / P); k * P < b1; k++) for (const n of B.notes) {
+            const b = k * P + n.t;
+            if (inWin(b, b0, b1)) voice(B.tone, g, hz(n.n), at(b), n.d * spb, n.v);
           }
         });
       }
@@ -429,7 +370,7 @@
           for (let i = idx(b0, 4); i < idx(b1, 4); i++) {
             const dyn = 1 + (hash(seed * 7 + 1, i) - 0.5) * 0.36 * hu;   // the whole band a little louder or softer
             D.tracks.forEach((k, j) => {
-              const steps = k.steps || [], n = i % steps.length, x = +steps[n] || 0, hit = DRUMS[k.sound];
+              const steps = k.steps || [], n = i % steps.length, x = +steps[n] || 0, hit = k.drum ? (t, v, d) => drum(k.drum, t, v, d) : null;
               if (!steps.length || x <= 0 || !hit) return;
               let v = (k.vol == null ? 1 : k.vol);
               if (k.chance) { if (hash(seed * 31 + j, i) >= x) return; } else v *= x;   // chance: the step's value is the probability
@@ -443,12 +384,12 @@
       }
       const A = S.arp;
       if (A && A.notes && A.notes.length) {
-        const g = bus(A.vol), r = A.rate || 4, N = A.notes,
-          seq = A.dir === 'down' ? N.slice().reverse() : A.dir === 'updown' ? N.concat(N.slice(1, -1).reverse()) : N;
+        const g = bus(A.vol), r = A.rate || 4, N = A.notes, up = N.slice().sort((a, b) => midi(a) - midi(b)),
+          seq = A.dir === 'up' ? up : A.dir === 'down' ? up.slice().reverse() : A.dir === 'updown' ? up.concat(up.slice(1, -1).reverse()) : N;   // otherwise as the phrase plays them
         sched.push((b0, b1) => {
           for (let i = idx(b0, r); i < idx(b1, r); i++) {
             const n = A.dir === 'random' ? N[Math.floor(hash(seed + 3, i % Math.round(loop * r)) * N.length)] : seq[i % seq.length];
-            voice(A.sound, g, hz(n), at(i / r), 0.85 / r * spb, 0.6);
+            voice(A.tone, g, hz(n), at(i / r), 0.85 / r * spb, 0.6);
           }
         });
       }
@@ -463,7 +404,7 @@
             const x = xs[i % N];
             if (!(x >= 0 && x <= 1)) continue;
             const dg = Math.min(span - 1, Math.floor(x * span));
-            voice(C.sound, g, hz(base + 12 * Math.floor(dg / sc.length) + sc[dg % sc.length]), at(i / r), 0.9 / r * spb, 0.3 + 0.5 * x);
+            voice(C.tone, g, hz(base + 12 * Math.floor(dg / sc.length) + sc[dg % sc.length]), at(i / r), 0.9 / r * spb, 0.3 + 0.5 * x);
           }
         });
       }
@@ -475,6 +416,7 @@
           const tS = at(bs), dur = N * T * spb, now = Math.max(tS, t0), el = now - tS;
           if (el >= dur - 0.01 || now >= end) return;
           const o = ctx.createOscillator(), gg = gain(0, g);
+          o.setPeriodicWave(waveOf(H.tone));
           const fAt = e => f0 * Math.pow(2, N * (up ? e / dur : 1 - e / dur));
           o.frequency.setValueAtTime(fAt(el), now); o.frequency.exponentialRampToValueAtTime(fAt(dur), tS + dur);
           const K = 64, curve = new Float32Array(K);
@@ -493,12 +435,13 @@
         l.frequency.value = R.motion || 0; l.connect(lg); l.start(t0); srcs.push(l);
         g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime((R.vol == null ? 0.4 : R.vol) * 0.5 / R.notes.length, t0 + 2);
         const amt = R.amounts && R.amounts.length === R.notes.length ? R.amounts : R.notes.map(() => 1), asum = amt.reduce((a, b) => a + b, 0) || 1;
-        R.notes.forEach((n, i) => { const ng = gain(amt[i] / asum * R.notes.length, lp); for (const s of [-1, 1]) { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz(n); o.detune.value = s * (R.detune || 0); o.connect(ng); o.start(t0); srcs.push(o); } });
+        R.notes.forEach((n, i) => { const ng = gain(amt[i] / asum * R.notes.length, lp); for (const s of [-1, 1]) { const o = ctx.createOscillator(); o.setPeriodicWave(waveOf(R.tone)); o.frequency.value = hz(n); o.detune.value = s * (R.detune || 0); o.connect(ng); o.start(t0); srcs.push(o); } });
       }
       const Z = S.noise;
-      if (Z) {
-        const g = bus(0), s = ctx.createBufferSource(), bp = filter('bandpass', Z.tone || 800, 1.2, g), l = ctx.createOscillator(), lg = gain((Z.tone || 800) * 0.7, bp.frequency);
-        s.buffer = noise; s.loop = true; s.connect(bp);
+      if (Z && Z.bands && Z.bands.length) {   // noise through a band for each color: [middle (Hz), amount]; Motion sweeps them up and down an octave
+        const g = bus(0), s = ctx.createBufferSource(), l = ctx.createOscillator(), lg = gain(1200), sum = Z.bands.reduce((a, b) => a + b[1], 0) || 1;
+        s.buffer = noise; s.loop = true;
+        for (const [f, amt] of Z.bands) { const bp = filter('bandpass', Math.min(f, sr / 2 - 100), 3, gain(amt / sum * 3, g)); s.connect(bp); lg.connect(bp.detune); }
         l.frequency.value = Z.motion || 0; l.connect(lg);
         g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(Z.vol == null ? 0.3 : Z.vol, t0 + 0.5);
         s.start(t0); l.start(t0); srcs.push(s, l);
@@ -516,14 +459,15 @@
         }
       }
       const Q = S.glitch;
-      if (Q && Q.amt > 0) {   // some sixteenths stutter: the sound is chopped on and off
+      if (Q && Q.steps && Q.steps.length) {   // the busiest sixteenths of the phrase stutter: [sixteenth, chops]; depth is how far each chop cuts the sound
+        const P = Math.max(1, Q.len || loop * 4), low = 1 - Math.min(1, Math.max(0, Q.depth == null ? 1 : Q.depth)), when = new Map(Q.steps.map(x => [x[0], x[1]]));
         sched.push((b0, b1) => {
           for (let i = idx(b0, 4); i < idx(b1, 4); i++) {
-            const k = i % Math.round(loop * 4);
-            if (hash(seed + 7, k) >= Q.amt) continue;
-            const t = at(i / 4), q = spb / 4, n = 2 + 2 * Math.floor(hash(seed + 11, k) * 3);
+            const n = when.get(i % P);
+            if (!n) continue;
+            const t = at(i / 4), q = spb / 4;
             if (t < ctx.currentTime || t >= end) continue;
-            for (let j = 0; j < n; j++) gate.gain.setValueAtTime(j % 2 ? 0 : 1, t + q * j / n);
+            for (let j = 0; j < n; j++) gate.gain.setValueAtTime(j % 2 ? low : 1, t + q * j / n);
             gate.gain.setValueAtTime(1, t + q);
           }
         });
@@ -569,38 +513,34 @@
   const rnd = (a, b, d = 0) => +(a + Math.random() * (b - a)).toFixed(d);
 
   const LAYERS = [
-    ['melody', 'Melody', 'The object\'s colors (or letters) as a phrase'],
-    ['drone', 'Drone', 'The main colors held as a low drone'],
-    ['bass', 'Bass', 'A bass line under the phrase'],
-    ['beat', 'Beat', 'Drums: a step sequencer with the kit of La Calle Está Dura'],
-    ['arp', 'Arp', 'The phrase\'s notes as a fast arpeggio'],
-    ['byte', 'Bytebeat', 'A formula of t turned straight into samples'],
-    ['shepard', 'Shepard', 'A tone that rises (or falls) forever'],
-    ['noise', 'Noise', 'Filtered noise, swept like wind or waves'],
-    ['chaos', 'Chaos', 'The logistic map, x → r·x·(1−x), as a melody'],
-    ['glitch', 'Glitch', 'Random stutters that chop the sound'],
+    ['melody', 'Melody', 'Each character as a phrase, played with a tone made from its own colors (or strokes)'],
+    ['drone', 'Drone', 'The pitches heard longest, held, with a tone made from the colors around the color wheel'],
+    ['bass', 'Bass', 'The lowest note of each moment of the phrase, with a tone from the darker colors'],
+    ['beat', 'Beat', 'Drums made from the phrase: its low, middle and high notes become three drums, tuned and colored by them'],
+    ['arp', 'Arp', 'The phrase\'s notes as a fast arpeggio, with a tone read from left to right'],
+    ['byte', 'Bytebeat', 'A formula of t made from the phrase\'s notes, turned straight into samples'],
+    ['shepard', 'Shepard', 'A tone that rises (or falls) forever, its octaves weighted by the colors'],
+    ['noise', 'Noise', 'Noise through a band for each color: light colors high, dark ones low'],
+    ['chaos', 'Chaos', 'The logistic map, x → r·x·(1−x), as a melody; r and x come from the object'],
+    ['glitch', 'Glitch', 'The busiest sixteenths of the phrase stutter'],
   ];
-  const SOUNDS = [['pluck', 'Pluck'], ['bell', 'Bell'], ['organ', 'Organ'], ['sine', 'Sine'], ['triangle', 'Triangle'], ['square', 'Square'], ['sawtooth', 'Saw']];
-  const KIT = [['kick', 'Kick'], ['snare', 'Snare'], ['hat', 'Hi-hat'], ['rim', 'Rim'], ['pandereta', 'Pandereta'], ['guitar', 'Guitar'], ['808', '808'], ['coqui-co', 'Coquí "co"'], ['coqui-kee', 'Coquí "kí"']];
-  const TUNE_DEF = { pandereta: 280, guitar: 146.8, '808': 52, 'coqui-co': 1, 'coqui-kee': 1 };
   const SCALES = { colors: null, major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10], penta: [0, 2, 4, 7, 9], blues: [0, 3, 5, 6, 7, 10], whole: [0, 2, 4, 6, 8, 10] };
-  const BYTEBEATS = ['t*(t>>5|t>>8)', 't*((t>>12|t>>8)&63&t>>4)', '(t*5&t>>7)|(t*3&t>>10)', 't*(t>>11&t>>8&123&t>>3)', 't*(42&t>>10)',
-    '(t>>6|t|t>>(t>>16))*10+((t>>11)&7)', '(t*(t>>8|t>>9)&46&t>>8)^(t&t>>13|t>>6)', 't*(t^t+(t>>15|1)^(t-1280^t)>>10)', '128+127*sin(t/(10+(t>>11&7)))'];
+
 
   const DEF = {
     object: '🎹', shape: 'square', bg: '#ffffff', viz: 'wave', exportMode: 'window',
     tempo: 100, bars: 2, volume: 80, seed: 1,
     echo: 15, echoTime: 0.75, reverb: 25, size: 2.5, drive: 0, filter: 18000, crush: 16,
-    melSound: 'pluck', melScale: 'colors', melOrder: 'map', melNotes: 10, melLen: 1, melOct: 0, melVol: 80,
+    melScale: 'colors', melOrder: 'map', melNotes: 10, melLen: 1, melOct: 0, melVol: 80,
     droneMotion: 0.1, droneDetune: 8, droneVol: 35,
-    bassPattern: 'quarters', bassVol: 60,
+    bassOct: 0, bassVol: 60,
     beatPattern: 'emoji', beatHuman: 0, beatVol: 70, beatTracks: [],
-    arpSound: 'triangle', arpDir: 'updown', arpRate: 4, arpOct: 2, arpVol: 35,
-    byteF: 't*(t>>5|t>>8)', byteRate: 8000, byteVol: 20,
+    arpDir: 'phrase', arpRate: 4, arpOct: 2, arpVol: 35,
+    byteF: null, byteRate: 8000, byteVol: 20,
     shepPeriod: 2, shepDir: 'up', shepVol: 35,
-    noiseTone: 800, noiseMotion: 0.2, noiseVol: 25,
-    chaosR: 3.7, chaosSound: 'sine', chaosRate: 4, chaosSpan: 14, chaosVol: 45,
-    glitchAmt: 15,
+    noiseMotion: 0.2, noiseVol: 25,
+    chaosR: null, chaosRate: 4, chaosSpan: 14, chaosVol: 45,
+    glitchAmt: 15, glitchDepth: 100,
   };
   const DEF_ON = { melody: true };
   const copy = o => JSON.parse(JSON.stringify(o));
@@ -623,29 +563,30 @@
       N('drive', 'Drive %', 'Distortion (0 = off)', [1, 5, 10], 0, 100),
       N('filter', 'Filter Hz', 'Low-pass filter: lower is darker', [10, 100, 1000], 40, 20000),
       N('crush', 'Crush bits', 'Bit depth: 16 is clean, lower is grittier', [1, 2, 4], 1, 16)],
-    melody: [L('melSound', 'Sound', 'Instrument', SOUNDS),
-      L('melScale', 'Scale', 'Notes move to the nearest note of this scale, in the key of the main color', [['colors', 'As the colors'], ['major', 'Major'], ['minor', 'Minor'], ['penta', 'Pentatonic'], ['blues', 'Blues'], ['whole', 'Whole tone']]),
+    melody: [L('melScale', 'Scale', 'Notes move to the nearest note of this scale, in the key of the main color', [['colors', 'As the colors'], ['major', 'Major'], ['minor', 'Minor'], ['penta', 'Pentatonic'], ['blues', 'Blues'], ['whole', 'Whole tone']]),
       L('melOrder', 'Reading', 'As drawn: the emoji is read as a score (across is time, each shape lasts its width, shapes side by side sound together). The others play one note per color, in turn.', [['map', 'As drawn'], ['lr', 'Left to right'], ['tb', 'Top to bottom'], ['area', 'Largest first'], ['dark', 'Dark to light'], ['hue', 'Rainbow']]),
       N('melNotes', 'Notes', 'The most notes to read from an emoji: its largest shapes (As drawn) or colors', [1, 2, 4], 1, 32),
       N('melLen', 'Length', 'Note length: at 1 the average note lasts a beat', [0.25, 0.5, 1], 0.25, 8),
       N('melOct', 'Octave', 'Moves everything up or down by octaves', [1], -3, 3), V('melVol')],
     drone: [N('droneMotion', 'Motion', 'How fast the drone\'s tone sweeps, per second', [0.01, 0.05, 0.1], 0, 20),
       N('droneDetune', 'Detune', 'Cents between the paired voices', [1, 5, 10], 0, 100), V('droneVol')],
-    bass: [L('bassPattern', 'Pattern', 'Rhythm of the bass', [['whole', 'Whole notes'], ['half', 'Half notes'], ['quarters', 'Quarters'], ['eighths', 'Eighths'], ['offbeat', 'Offbeats'], ['gallop', 'Gallop']]), V('bassVol')],
-    beat: [L('beatPattern', 'Pattern', 'Fills the grid below. Clicking a step makes it Edited.', [['emoji', 'From the emoji'], ['four', 'Four on the floor'], ['back', 'Backbeat'], ['break', 'Breakbeat'], ['euclid', 'Euclidean'], ['sparse', 'Sparse'], ['random', 'Random (seed)'], ['custom', 'Edited']]),
-      N('beatHuman', 'Humanize %', 'Small changes of timing and loudness, as a band plays (100 = as in La Calle Está Dura)', [1, 5, 10], 0, 200), V('beatVol')],
-    arp: [L('arpSound', 'Sound', 'Instrument', SOUNDS), L('arpDir', 'Direction', '', [['up', 'Up'], ['down', 'Down'], ['updown', 'Up and down'], ['random', 'Random (seed)']]),
+    bass: [N('bassOct', 'Octave', 'Moves the bass up or down by octaves', [1], -3, 3), V('bassVol')],
+    beat: [L('beatPattern', 'Drums', 'From the object: the grid below follows the object. Changing a drum or a step makes it Edited; choose From the object to go back.', [['emoji', 'From the object'], ['custom', 'Edited']]),
+      N('beatHuman', 'Humanize %', 'Small changes of timing and loudness, as a band plays', [1, 5, 10], 0, 200), V('beatVol')],
+    arp: [L('arpDir', 'Direction', 'As played: in the order the phrase plays them', [['phrase', 'As played'], ['up', 'Up'], ['down', 'Down'], ['updown', 'Up and down'], ['random', 'Random (seed)']]),
       N('arpRate', 'Rate', 'Notes per beat', [1], 1, 16), N('arpOct', 'Octaves', 'How many octaves it climbs', [1], 1, 4), V('arpVol')],
-    byte: [{ kind: 'text', key: 'byteF', label: 'f(t) =', title: 'Bytebeat formula: t is the sample number; the result is taken as 8 bits (0–255). Math functions work: sin(t/10)…' },
+    byte: [{ kind: 'text', key: 'byteF', label: 'f(t) =', title: 'Bytebeat formula: t is the sample number; the result is taken as 8 bits (0–255). Math functions work: sin(t/10)… From the object: one term per note of the phrase, (t × its pitch class + 1) & t shifted by its loudness. Type to change it; 🔄 goes back to the object\'s.', auto: true },
       N('byteRate', 'Rate', 'Samples per second', [100, 1000, 4000], 3000, 48000), V('byteVol')],
     shepard: [N('shepPeriod', 'Bars/oct', 'Bars for each octave of rise or fall', [0.25, 0.5, 1], 0.25, 64), L('shepDir', 'Direction', '', [['up', 'Rising'], ['down', 'Falling']]), V('shepVol')],
-    noise: [N('noiseTone', 'Tone Hz', 'Middle of the noise band', [10, 100, 1000], 40, 16000), N('noiseMotion', 'Motion', 'Sweeps per second', [0.01, 0.05, 0.1], 0, 20), V('noiseVol')],
-    chaos: [N('chaosR', 'r', 'r of the logistic map: below 3 it settles, from about 3.57 it is chaos, 4 is the wildest', [0.001, 0.01, 0.1], 0, 4),
-      L('chaosSound', 'Sound', 'Instrument', SOUNDS), N('chaosRate', 'Rate', 'Notes per beat', [1], 1, 16),
+    noise: [N('noiseMotion', 'Motion', 'Sweeps per second', [0.01, 0.05, 0.1], 0, 20), V('noiseVol')],
+    chaos: [Object.assign(N('chaosR', 'r', 'r of the logistic map: below 3 it settles, from about 3.57 it is chaos, 4 is the wildest. From the object: 3.4 + 0.6 × the phrase\'s average loudness. 🔄 goes back to the object\'s.', [0.001, 0.01, 0.1], 0, 4), { auto: true }),
+      N('chaosRate', 'Rate', 'Notes per beat', [1], 1, 16),
       N('chaosSpan', 'Range', 'How many notes of the scale it ranges over', [1, 2, 4], 1, 36), V('chaosVol')],
-    glitch: [N('glitchAmt', 'Amount %', 'Share of sixteenths that stutter', [1, 5, 10], 0, 100)],
+    glitch: [N('glitchAmt', 'Amount %', 'Share of the sixteenths that stutter: the busiest ones of the phrase first', [1, 5, 10], 0, 100),
+      N('glitchDepth', 'Depth %', 'How much of the sound each stutter takes away (its share of the volume)', [1, 5, 10], 0, 100)],
   };
   const inputs = {};   // key -> its input or select
+  let fromObject = {};   // the values the object gives the rows marked auto (blue while they follow the object)
   function holdRepeat(btn, act) {
     let t1 = 0, t2 = 0;
     const stop = () => { clearTimeout(t1); clearInterval(t2); };
@@ -661,12 +602,13 @@
     for (const v of s.steps) step.add(new Option(v, v));
     step.value = s.steps[Math.min(1, s.steps.length - 1)];
     if (s.steps.length < 2) step.classList.add('stepHidden');
+    const cur = () => st[s.key] != null ? st[s.key] : fromObject[s.key];
     const set = v => { st[s.key] = fix(clamp(v, s.min, s.max)); inp.value = st[s.key]; update(); };
     inp.oninput = () => { if (inp.value !== '' && isFinite(+inp.value)) { st[s.key] = clamp(+inp.value, s.min, s.max); update(); } };
-    inp.onchange = () => { inp.value = st[s.key]; };
-    holdRepeat(less, () => set(st[s.key] - +step.value));
-    holdRepeat(more, () => set(st[s.key] + +step.value));
-    reset.onclick = () => set(DEF[s.key]);
+    inp.onchange = () => { inp.value = cur(); };
+    holdRepeat(less, () => set(cur() - +step.value));
+    holdRepeat(more, () => set(cur() + +step.value));
+    reset.onclick = () => { if (DEF[s.key] == null) { st[s.key] = null; update(); } else set(DEF[s.key]); };
     if (s.extra === 'dice') { const b = document.createElement('button'); b.textContent = '🎲'; b.title = 'Random seed'; b.onclick = () => set(rnd(1, 99999)); d.appendChild(b); }
     inputs[s.key] = inp;
     return d;
@@ -680,11 +622,10 @@
     return d;
   }
   function textRow(s) {
-    const d = row(`<label title="${s.title}">${s.label}</label><input type="text" spellcheck="false" title="${s.title}"><button title="A classic bytebeat formula">🎲</button><button title="Reset">🔄</button>`);
-    const [, inp, dice, reset] = d.children;
-    inp.oninput = () => { st[s.key] = inp.value; update(); };
-    dice.onclick = () => { st[s.key] = inp.value = pick(BYTEBEATS.filter(f => f !== st[s.key])); update(); };
-    reset.onclick = () => { st[s.key] = inp.value = DEF[s.key]; update(); };
+    const d = row(`<label title="${s.title}">${s.label}</label><input type="text" spellcheck="false" title="${s.title}"><button title="Back to the object's">🔄</button>`);
+    const [, inp, reset] = d.children;
+    inp.oninput = () => { st[s.key] = inp.value.trim() ? inp.value : null; update(); };
+    reset.onclick = () => { st[s.key] = null; update(); };
     inputs[s.key] = inp;
     return d;
   }
@@ -714,7 +655,7 @@
   }
   $('toolsHead').onclick = () => { const b = $('toolsBody'); b.hidden = !b.hidden; $('toolsCaret').textContent = b.hidden ? '▸' : '▾'; };
   function refreshInputs() {
-    for (const [k, el] of Object.entries(inputs)) el.value = st[k];
+    for (const [k, el] of Object.entries(inputs)) el.value = st[k] == null ? '' : st[k];
     for (const b of document.querySelectorAll('#moves input')) { b.checked = !!on[b.value]; $('g_' + b.value).hidden = !on[b.value]; }
     $('shape').value = st.shape; setShape(st.shape);
     $('vizMode').value = st.viz;
@@ -1021,38 +962,94 @@
     }
   }
 
-  // ---- the beat grid ----
-  const steps = s => s.split('').map(c => c === 'X' ? 1 : c === 'x' ? 0.7 : 0);
-  const euclid = (k, n, rot = 0) => Array.from({ length: n }, (_, i) => (((i + rot) * k) % n) < k ? 'x' : '.').join('');
-  const PRESETS = {
-    four: ['X...X...X...X...', '....X.......X...', '..x...x...x...x.'],
-    back: ['X.......X.x.....', '....X.......X...', 'x.x.x.x.x.x.x.x.'],
-    break: ['X.x.......Xx....', '....X..x.x..X..x', 'x.x.x.x.x.x.x.x.'],
-    euclid: [euclid(3, 8) + euclid(3, 8), euclid(5, 16, 2), euclid(7, 16, 1)],
-    sparse: ['X...............', '..........x.....', '......x.......x.'],
-  };
+  // ---- the tones: every layer's sound is made from the object ----
+  // a tone: w the strength of each harmonic (1st, 2nd, …), a attack, d decay, s sustain, r release (seconds), n noise.
+  // Each layer reads the colors (or a letter's strokes) its own way, so each sounds different: 'light' (lightness → harmonic),
+  // 'x' (left to right), 'y' (bottom to top), 'hue' (around the color wheel), 'dark' (only the lower harmonics)
+  const r3 = x => +(+x).toFixed(3);
+  const PLAIN = { w: [1], a: 0.01, d: 0.3, s: 0.5, r: 0.2, n: 0 };
+  const hslOf = c => { const m = /^hsl\(([\d.]+),\s*([\d.]+)%,\s*([\d.]+)%/.exec(c || ''); return m ? { h: +m[1], s: m[2] / 100, l: m[3] / 100 } : hsl(c || '#808080'); };
+  function toneOf(g, by) {
+    const w = new Array(16).fill(0);
+    let a, d, s, r, n;
+    if (isEmoji(g)) {
+      const cols = colorsOf(g).slice(0, 12);
+      if (!cols.length) return copy(PLAIN);
+      for (const c of cols) {
+        const { h, s: sat, l } = hsl(c.c);
+        const k = by === 'x' ? Math.round(c.x * 15) : by === 'y' ? Math.round((1 - c.y) * 15) : by === 'hue' ? (sat < 0.15 ? 0 : huePc(h)) : by === 'dark' ? Math.round(l * 7) : Math.round(l * 15);
+        w[k] += Math.sqrt(c.w) * (0.4 + 0.6 * sat);
+      }
+      const main = cols[0], m = hsl(main.c), sum = cols.reduce((x, c) => x + c.w, 0) || 1;
+      a = 0.002 + 0.2 * main.y * main.y;   // the main color high on the emoji: a sharp start; low: a slow one
+      d = 0.08 + 1.2 * m.l;                  // lighter: it rings longer
+      s = 0.8 * cols.reduce((x, c) => x + hsl(c.c).s * c.w, 0) / sum;   // more vivid: more sustain
+      r = 0.04 + 0.5 * (1 - m.s);
+      n = 0.6 * cols.filter(c => hsl(c.c).s < 0.15).reduce((x, c) => x + c.w, 0) / sum;   // grays, blacks and whites hiss
+    } else {
+      const f = glyphOf(g);
+      if (!f.runs || !f.runs.length) return copy(PLAIN);
+      const cols = Math.max(1, f.cols);
+      for (const [band, x0, x1] of f.runs) {   // each stroke: its height the harmonic, its length the strength
+        const k = by === 'x' ? Math.round(x0 / cols * 15) : by === 'dark' ? Math.round((8 - band) * 7 / 8) : by === 'hue' ? (8 - band) + Math.min(3, f.holes) : (8 - band);
+        w[k] += (x1 - x0 + 1) / cols;
+      }
+      if (f.holes) w[2] += 0.3 * f.holes;   // holes add the hollow third harmonic
+      a = 0.002 + 0.1 * Math.min(...f.runs.map(x => x[1])) / cols;   // ink at the left edge: a sharp start
+      d = Math.min(1.5, 0.1 + f.ink * 3); s = 0.7 * f.sym; r = 0.05 + 0.3 * f.w; n = clamp((1 - f.sym) * 0.8, 0, 0.6);   // lopsided letters hiss
+    }
+    const top = Math.max(...w) || 1;
+    w[0] = Math.max(w[0], 0.35 * top);   // keep the fundamental, so every note has its pitch
+    const out = w.map(x => +(x / top).toFixed(2));
+    while (out.length > 1 && !out[out.length - 1]) out.pop();
+    return { w: out, a: r3(a), d: r3(d), s: r3(s), r: r3(r), n: r3(n) };
+  }
+  function blend(ts) {
+    if (!ts.length) return copy(PLAIN);
+    const L = Math.max(...ts.map(t => t.w.length)), w = Array.from({ length: L }, (_, i) => ts.reduce((x, t) => x + (t.w[i] || 0), 0) / ts.length);
+    const top = Math.max(...w) || 1, avg = k => r3(ts.reduce((x, t) => x + t[k], 0) / ts.length);
+    return { w: w.map(x => +(x / top).toFixed(2)), a: avg('a'), d: avg('d'), s: avg('s'), r: avg('r'), n: avg('n') };
+  }
+  const chars = () => [...new Set(graphemes(st.object).filter(g => !/\s/.test(g)))];
+  const objectTone = by => blend(chars().map(g => toneOf(g, by)));
+  // the Shepard tone uses only octaves (so it keeps rising forever): the first four harmonics of the color-wheel reading, moved onto octaves
+  function shepTone() { const t = objectTone('hue'), w = [t.w[0] || 1, t.w[1] || 0, 0, t.w[2] || 0, 0, 0, 0, t.w[3] || 0]; while (w.length > 1 && !w[w.length - 1]) w.pop(); return Object.assign(t, { w }); }
+  // noise bands: each color's lightness (and vividness) sets its band, its amount the band's strength; a letter's strokes by height
+  function noiseBands() {
+    const m = new Map(), add = (f, a) => m.set(f, (m.get(f) || 0) + a);
+    for (const g of chars()) {
+      if (isEmoji(g)) for (const c of colorsOf(g).slice(0, 6)) { const h = hsl(c.c); add(Math.round(150 * Math.pow(2, h.l * 6 + h.s)), c.w); }
+      else { const f = glyphOf(g); for (const [band, x0, x1] of (f.runs || [])) add(Math.round(150 * Math.pow(2, (8 - band) * 0.75 + 0.5)), (x1 - x0 + 1) / Math.max(1, f.cols) / 4); }
+    }
+    const b = [...m].sort((x, y) => y[1] - x[1]).slice(0, 6).map(([f, a]) => [f, r3(a)]);
+    return b.length ? b : [[800, 1]];
+  }
+  // what the object gives the rows marked auto
+  function derived(ph) {
+    const ns = ph.notes.filter(n => n.s !== '␣'), mv = ns.length ? ns.reduce((a, n) => a + n.v, 0) / ns.length : 0.5;
+    const terms = ns.slice(0, 4).map(n => `(t*${((n.m % 12) + 12) % 12 + 1}&t>>${5 + Math.floor(n.v * 7)})`);
+    return { chaosR: r3(clamp(3.4 + 0.6 * mv, 0, 4)), byteF: terms.length ? terms.join('|') : 't' };
+  }
+
+  // ---- the beat grid: drums made from the phrase ----
+  // its low, middle and high notes (a third of them each) become three drums: tuned by their pitch (an octave down, the same, an octave up), the hit dropping further for darker colors,
+  // hissing more for grayer (and higher) ones, ringing longer for lighter ones; each note's start is a step, as loud as the note
   function makeBeat(force) {
-    const p = st.beatPattern;
-    if (p === 'custom' && !force) return;
-    let k, s, h;
-    if (PRESETS[p]) [k, s, h] = PRESETS[p].map(steps);
-    else if (p === 'random') {
-      const R = (() => { let x = st.seed * 9301 + 49297; return () => (x = (x * 9301 + 49297) % 233280) / 233280; })(), n = Math.round(st.bars) * 16;
-      k = Array.from({ length: n }, (_, i) => i % 16 === 0 || R() < 0.22 ? (R() < 0.5 ? 1 : 0.7) : 0);
-      s = Array.from({ length: n }, (_, i) => i % 2 === 0 && R() < 0.18 ? 0.8 : 0);
-      h = Array.from({ length: n }, () => R() < 0.55 ? +(0.3 + R() * 0.5).toFixed(2) : 0);
-    } else if (p === 'emoji') {   // each color sits on the step under its centre: dark ones kick, vivid ones snare, the rest hi-hat
-      k = Array(16).fill(0); s = Array(16).fill(0); h = Array(16).fill(0); k[0] = 1;
-      const gs = graphemes(st.object);
-      if (gs.length === 1 && isEmoji(gs[0])) {
-        for (const c of colorsOf(gs[0])) {
-          const { s: sat, l } = hsl(c.c), i = Math.min(15, Math.floor(c.x * 16)), v = +clamp(0.4 + c.w * 3, 0.4, 1).toFixed(2);
-          (l < 0.35 ? k : sat > 0.5 ? s : h)[i] = v;
-        }
-      } else gs.slice(0, 16).forEach((g, i) => { if (!/\s/.test(g)) [k, s, h][g.codePointAt(0) % 3][i] = 0.8; });
-      if (!h.some(Boolean)) for (let i = 2; i < 16; i += 4) h[i] = 0.5;
-    } else return;
-    const tracks = [{ sound: 'kick', vol: 0.9, steps: k }, { sound: 'snare', vol: 0.8, steps: s }, { sound: 'hat', vol: 0.35, steps: h }];
+    if (st.beatPattern !== 'emoji') return;
+    const ph = phr || phrase(), N16 = Math.min(64, Math.max(16, ph.len * 4)), ns = ph.notes.filter(n => n.s !== '␣' && n.t < N16), tracks = [];
+    if (ns.length) {
+      const ms = ns.map(n => n.m).sort((a, b) => a - b), cut = [ms[Math.floor(ms.length / 3)], ms[Math.floor(2 * ms.length / 3)]], groups = [[], [], []];
+      for (const n of ns) groups[n.m < cut[0] ? 0 : n.m < cut[1] ? 1 : 2].push(n);
+      groups.forEach((gp, j) => {
+        if (!gp.length) return;
+        const steps = new Array(N16).fill(0);
+        for (const n of gp) steps[n.t] = Math.max(steps[n.t], +clamp(n.v, 0.3, 1).toFixed(2));
+        const mm = gp.reduce((a, n) => a + n.m, 0) / gp.length, hs = gp.map(n => hslOf(n.c)), avg = k => hs.reduce((a, h) => a + h[k], 0) / hs.length;
+        const main = gp.slice().sort((a, b) => b.d16 * b.v - a.d16 * a.v)[0], f = clamp(440 * Math.pow(2, (mm + [-12, 0, 12][j] - 69) / 12), 30, 4000);   // low an octave down, high an octave up
+        tracks.push({ drum: { f: Math.round(f), drop: r3(1 + 2.5 * (1 - avg('l'))), n: r3(clamp((1 - avg('s')) * 0.7 + j * 0.25, 0, 1)),
+          d: r3(0.04 + (0.5 - 0.15 * j) * (0.3 + avg('l'))), band: Math.round(clamp(f * (3 + 3 * j), 200, 15000)), w: toneOf(main.s, 'dark').w, c: main.c }, vol: [0.9, 0.75, 0.45][j], steps });
+      });
+    }
     if (JSON.stringify(tracks) !== JSON.stringify(st.beatTracks)) { st.beatTracks = tracks; drawTracks(); }
   }
   const cellBg = (v, ch) => v > 0 ? (ch ? `rgba(0,229,255,${0.25 + 0.75 * v})` : `rgba(255,255,255,${0.25 + 0.75 * v})`) : 'transparent';
@@ -1062,16 +1059,16 @@
     box.innerHTML = '';
     st.beatTracks.forEach((k, j) => {
       const tr = document.createElement('div'); tr.className = 'track';
-      const head = row(`<select class="wide" title="Sound"></select><label class="tl" title="Tuning: Hz (pandereta, guitar, 808) or a multiplier (coquí)">Tune</label><input type="number" step="any" title="Tuning: Hz (pandereta, guitar, 808) or a multiplier (coquí); blank for the usual"><label class="tl">Vol</label><input type="number" step="any" min="0" title="Track volume (1 = full)"><label class="tbtn" title="Chance: each step's value is the probability that it plays (seeded)"><input type="checkbox">🎲</label><button title="Remove this track">✕</button>`);
-      const [sel, , tune, , vol, chL, del] = head.children, ch = chL.firstChild;
-      for (const [v, t] of KIT) sel.add(new Option(t, v));
-      sel.value = k.sound;
-      const showTune = () => { tune.value = Array.isArray(k.tune) ? '' : k.tune == null ? '' : k.tune; tune.placeholder = Array.isArray(k.tune) ? 'steps' : TUNE_DEF[k.sound] != null ? TUNE_DEF[k.sound] : '—'; };
-      showTune();
-      vol.value = k.vol == null ? 1 : k.vol; ch.checked = !!k.chance;
-      sel.onchange = () => { k.sound = sel.value; if (!Array.isArray(k.tune)) delete k.tune; showTune(); edited(); };
-      tune.oninput = () => { if (tune.value === '') delete k.tune; else if (isFinite(+tune.value)) k.tune = +tune.value; edited(); };
-      vol.oninput = () => { if (vol.value !== '' && isFinite(+vol.value)) { k.vol = Math.max(0, +vol.value); edited(); } };
+      const num = (label, title, key, obj) => `<label class="tl" title="${title}">${label}</label><input type="number" step="any" min="0" title="${title}" data-k="${key}" data-o="${obj}">`;
+      const head = row(`<i class="swatch" title="The color this drum comes from" style="background:${escHtml(k.drum.c || '#888')}"></i>${num('Hz', 'Pitch, in Hz', 'f', 'drum')}${num('Noise', 'Noise: 0 a pure tone, 1 all hiss', 'n', 'drum')}${num('Decay', 'How long it rings, in seconds', 'd', 'drum')}${num('Vol', 'Track volume (1 = full)', 'vol', 'track')}<label class="tbtn" title="Chance: each step's value is the probability that it plays (seeded)"><input type="checkbox">🎲</label><button title="Remove this track">✕</button>`);
+      for (const inp of head.querySelectorAll('input[type=number]')) {
+        const o = inp.dataset.o === 'drum' ? k.drum : k, key = inp.dataset.k;
+        inp.value = Array.isArray(o[key]) ? '' : o[key] == null ? (key === 'vol' ? 1 : '') : o[key];
+        if (Array.isArray(o[key])) inp.placeholder = 'steps';
+        inp.oninput = () => { if (inp.value === '' && key === 'tune') delete o[key]; else if (inp.value !== '' && isFinite(+inp.value)) o[key] = Math.max(0, +inp.value); edited(); };
+      }
+      const ch = head.querySelector('input[type=checkbox]'), del = head.querySelector('button');
+      ch.checked = !!k.chance;
       ch.onchange = () => { k.chance = ch.checked || undefined; if (!k.chance) delete k.chance; paint(); edited(); };
       del.onclick = () => { st.beatTracks.splice(j, 1); drawTracks(); edited(); };
       const cells = document.createElement('div'); cells.className = 'cells';
@@ -1087,38 +1084,53 @@
       box.appendChild(tr);
     });
   }
-  $('addTrack').onclick = () => { st.beatTracks.push({ sound: 'hat', vol: 0.5, steps: Array(16).fill(0) }); drawTracks(); edited(); };
+  // a new track: the last drum an octave and a fifth up, or one made from the object's darker colors
+  $('addTrack').onclick = () => {
+    const last = [...st.beatTracks].reverse().find(k => k.drum), n = Math.max(16, ...st.beatTracks.map(k => k.steps.length));
+    const d = last ? Object.assign(copy(last.drum), { f: Math.round(Math.min(4000, last.drum.f * 3)) }) : { f: 110, drop: 2, n: 0.3, d: 0.2, band: 1500, w: objectTone('dark').w, c: '#888888' };
+    st.beatTracks.push({ drum: d, vol: 0.5, steps: Array(n).fill(0) }); drawTracks(); edited();
+  };
 
   // ---- the score and its code ----
   const NUM_KEEP = v => +(+v).toFixed(4);
   function buildScore(ph) {
     const S = { object: st.object, seed: Math.round(st.seed), tempo: st.tempo, bars: Math.round(st.bars), volume: NUM_KEEP(st.volume / 100),
       fx: { echo: st.echo / 100, echoTime: st.echoTime, reverb: st.reverb / 100, size: st.size, drive: st.drive / 100, filter: st.filter, crush: st.crush } };
-    const O = st.melOct, rootPc = ph.root, sc = SCALES[st.melScale];
-    if (on.melody) S.melody = { sound: st.melSound, vol: st.melVol / 100, len: ph.len,
-      notes: ph.notes.map(n => Object.assign({ t: n.t / 4, d: n.d16 / 4, n: noteName(n.m), v: n.v, c: n.c }, n.p ? { p: n.p } : {}, n.s ? { s: n.s } : {})) };
-    if (on.drone) S.drone = { notes: ph.drone.map((pc, i) => noteName((i ? 48 : 36) + 12 * O + pc)), ...(ph.amounts ? { amounts: ph.amounts } : {}), motion: st.droneMotion, detune: st.droneDetune, vol: st.droneVol / 100 };
-    if (on.bass) {
-      const bars = ph.len / 4, notes = [];
-      for (let j = 0; j < bars; j++) {
-        const b16 = j * 16, now = ph.notes.filter(n => n.t <= b16).pop() || ph.notes.find(n => n.t >= b16);
-        notes.push(now ? noteName(36 + ((now.m % 12) + 12) % 12) : noteName(36 + rootPc));
-      }
-      S.bass = { pattern: st.bassPattern, notes, vol: st.bassVol / 100 };
+    const O = st.melOct, rootPc = ph.root, sc = SCALES[st.melScale], dv = derived(ph);
+    if (on.melody) {   // each character plays with its own tone (spaces with the whole object's)
+      const ss = [...new Set(ph.notes.map(n => n.s).filter(Boolean))];
+      const tones = Object.fromEntries(ss.map(c => [c, c === '␣' ? objectTone('light') : toneOf(c, 'light')]));
+      S.melody = Object.assign({ vol: st.melVol / 100, len: ph.len }, ss.length > 1 ? { tones } : { tone: ss.length ? tones[ss[0]] : copy(PLAIN) },
+        { notes: ph.notes.map(n => Object.assign({ t: n.t / 4, d: n.d16 / 4, n: noteName(n.m), v: n.v, c: n.c }, n.p ? { p: n.p } : {}, n.s ? { s: n.s } : {})) });
+    }
+    if (on.drone) S.drone = { tone: objectTone('hue'), notes: ph.drone.map((pc, i) => noteName((i ? 48 : 36) + 12 * O + pc)), ...(ph.amounts ? { amounts: ph.amounts } : {}), motion: st.droneMotion, detune: st.droneDetune, vol: st.droneVol / 100 };
+    if (on.bass) {   // the lowest note at each start in the phrase, held until the next
+      const low = new Map();
+      for (const n of ph.notes) if (!low.has(n.t) || low.get(n.t).m > n.m) low.set(n.t, n);
+      const ons = [...low.values()].sort((a, b) => a.t - b.t), L16 = ph.len * 4, pc = m => ((m % 12) + 12) % 12;
+      const notes = ons.map((n, i) => ({ t: n.t / 4, d: Math.max(1, (i + 1 < ons.length ? ons[i + 1].t : L16) - n.t) / 4, n: noteName(36 + 12 * st.bassOct + pc(n.m)), v: r3(clamp(n.v, 0.4, 1)) }));
+      if (!notes.length) notes.push({ t: 0, d: ph.len, n: noteName(36 + 12 * st.bassOct + rootPc), v: 0.7 });
+      S.bass = { tone: objectTone('dark'), len: ph.len, notes, vol: st.bassVol / 100 };
     }
     if (on.beat) S.beat = { vol: st.beatVol / 100, human: st.beatHuman / 100, tracks: st.beatTracks };
-    if (on.arp) {
-      const pcs = [...new Set(ph.notes.map(n => ((n.m % 12) + 12) % 12))].sort((a, b) => ((a - rootPc + 12) % 12) - ((b - rootPc + 12) % 12));
+    if (on.arp) {   // the phrase's pitch classes in the order it first plays them, over Octaves
+      const pcs = [];
+      for (const n of ph.notes) { const pc = ((n.m % 12) + 12) % 12; if (!pcs.includes(pc)) pcs.push(pc); }
       if (!pcs.length) pcs.push(rootPc);
       const notes = [];
       for (let o = 0; o < st.arpOct; o++) for (const pc of pcs) notes.push(noteName(60 + 12 * O + rootPc + ((pc - rootPc + 12) % 12) + 12 * o));
-      S.arp = { sound: st.arpSound, dir: st.arpDir, rate: st.arpRate, notes: notes.slice(0, 32), vol: st.arpVol / 100 };
+      S.arp = { tone: objectTone('x'), dir: st.arpDir, rate: st.arpRate, notes: notes.slice(0, 32), vol: st.arpVol / 100 };
     }
-    if (on.byte) S.byte = { f: st.byteF, rate: st.byteRate, vol: st.byteVol / 100 };
-    if (on.shepard) S.shepard = { base: noteName(24 + rootPc), period: st.shepPeriod, dir: st.shepDir, vol: st.shepVol / 100 };
-    if (on.noise) S.noise = { tone: st.noiseTone, motion: st.noiseMotion, vol: st.noiseVol / 100 };
-    if (on.chaos) S.chaos = { r: st.chaosR, x0: NUM_KEEP(ph.x0), rate: st.chaosRate, span: st.chaosSpan, base: noteName(48 + 12 * O + rootPc), scale: sc || [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], sound: st.chaosSound, vol: st.chaosVol / 100 };
-    if (on.glitch) S.glitch = { amt: st.glitchAmt / 100 };
+    if (on.byte) S.byte = { f: st.byteF != null ? st.byteF : dv.byteF, rate: st.byteRate, vol: st.byteVol / 100 };
+    if (on.shepard) S.shepard = { tone: shepTone(), base: noteName(24 + rootPc), period: st.shepPeriod, dir: st.shepDir, vol: st.shepVol / 100 };
+    if (on.noise) S.noise = { bands: noiseBands(), motion: st.noiseMotion, vol: st.noiseVol / 100 };
+    if (on.chaos) S.chaos = { tone: objectTone('y'), r: st.chaosR != null ? st.chaosR : dv.chaosR, x0: NUM_KEEP(ph.x0), rate: st.chaosRate, span: st.chaosSpan, base: noteName(48 + 12 * O + rootPc), scale: sc || [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], vol: st.chaosVol / 100 };
+    if (on.glitch) {   // the sixteenths where most notes start (then sound) stutter; more starts, more chops
+      const L16 = Math.max(1, ph.len * 4), busy = new Array(L16).fill(0), starts = new Array(L16).fill(0);
+      for (const n of ph.notes) { if (n.t < L16) starts[n.t]++; for (let i = n.t; i < Math.min(L16, n.t + n.d16); i++) busy[i]++; }
+      const chosen = busy.map((b, i) => [starts[i] * 2 + b, i]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, Math.round(st.glitchAmt / 100 * L16));
+      S.glitch = { len: L16, depth: st.glitchDepth / 100, steps: chosen.map(([, i]) => [i, 2 + 2 * Math.min(2, starts[i])]).sort((a, b) => a[0] - b[0]) };
+    }
     return S;
   }
   // JSON, with small objects and lists on one line; < and > escaped so it can't close the script or the comment
@@ -1236,9 +1248,14 @@ window.soundscope = sound;
   function update() {
     $('curObject').textContent = st.object;
     if (document.activeElement !== $('objectInput')) $('objectInput').value = st.object;   // the text bar shows the object, to edit
-    makeBeat(false);
     phr = phrase();
+    makeBeat(false);
     drawChips(phr);
+    fromObject = derived(phr);
+    for (const [k, v] of Object.entries(fromObject)) if (inputs[k]) {
+      inputs[k].classList.toggle('auto', st[k] == null);
+      if (st[k] == null && document.activeElement !== inputs[k]) inputs[k].value = v;
+    }
     const S = buildScore(phr), gen = makeCode(S, st.exportMode);
     if (codeEdited && gen === lastGen) return;   // nothing changed in the tools: keep the hand edits
     lastGen = gen; codeEdited = false;
@@ -1344,6 +1361,9 @@ window.soundscope = sound;
     for (const [g, c] of Object.entries(s.shapes || {})) blobCache[g] = c;
     for (const [g, c] of Object.entries(s.glyphs || {})) glyphCache[g] = c;
     on = Object.fromEntries(LAYERS.map(([k]) => [k, (s.layers || []).includes(k)]));
+    st.beatTracks = (st.beatTracks || []).filter(k => k.drum);   // tracks from before the drums were made from the object are left out
+    if (st.beatPattern !== 'emoji') st.beatPattern = st.beatTracks.length ? 'custom' : 'emoji';
+    if (!['phrase', 'up', 'down', 'updown', 'random'].includes(st.arpDir)) st.arpDir = 'phrase';
     refreshInputs(); drawTracks(); update();
   }
   $('load').onclick = () => $('loadFile').click();
@@ -1383,68 +1403,9 @@ window.soundscope = sound;
       setStatus('Loaded ' + file.name + (edited ? ', with its code as saved' : ''), true);
       return;
     }
-    const text = html ? new TextDecoder().decode(bytes) : '';
-    if (/const\s+AUDIO_BEAT\s*=\s*\{/.test(text)) { pickLaCalle(text); return; }
-    alert('This file was not saved from Soundscope, and it isn\'t La Calle Está Dura.');
+    alert('This file was not saved from Soundscope.');
   };
 
-  // ---- import: the music of La Calle Está Dura (its beat patterns, read from the game's file) ----
-  function readAudioBeat(text) {
-    const i = text.indexOf('{', text.search(/const\s+AUDIO_BEAT\s*=\s*\{/));
-    let depth = 0, j = i;
-    for (; j < text.length; j++) { if (text[j] === '{') depth++; else if (text[j] === '}' && --depth === 0) break; }
-    return new Function('return (' + text.slice(i, j + 1) + ');')();
-  }
-  // each lane of a pattern: the instrument the game plays it on, its volume and tuning (as in the game's _audioPlayStep)
-  const LANES = {
-    kick: ['kick', 0.92], snare: ['snare', 0.88], hat: ['hat', 0.38], rim: ['rim', 0.82], gtr: ['guitar', 0.58], bass: ['808', 0.92, 52],
-    bajo: ['pandereta', 0.88, 170], pun: ['pandereta', 1, 280], clave: ['pandereta', 0.9, 430], seg: ['pandereta', 1, 175], req_probs: ['pandereta', 0.55, 390],
-    co: ['coqui-co', 0.72], kee: ['coqui-kee', 0.72], co3: ['coqui-co', 0.26], kee3: ['coqui-kee', 0.26],
-  };
-  const LA_CALLE = { rock: ['Rock', '🎸'], reggaeton: ['Reggaetón', '🔊'], salsa: ['Salsa', '💃'], plena: ['Plena', '🪘'], coqui: ['Coquí', '🐸'] };
-  function pickLaCalle(text) {
-    let beats;
-    try { beats = readAudioBeat(text); } catch (e) { alert('Could not read the music in this file: ' + e.message); return; }
-    const list = $('pickList'); list.innerHTML = '';
-    for (const g of Object.keys(beats)) {
-      const b = document.createElement('button');
-      b.textContent = (LA_CALLE[g] ? LA_CALLE[g][1] + ' ' + LA_CALLE[g][0] : g) + (beats[g].bpm ? ` (${beats[g].bpm} bpm)` : '');
-      b.onclick = () => { $('pick').classList.remove('open'); importLaCalle(g, beats[g]); };
-      list.appendChild(b);
-    }
-    $('pick').classList.add('open');
-  }
-  function importLaCalle(g, b) {
-    const tracks = [];
-    for (const [lane, arr] of Object.entries(b)) {
-      if (!Array.isArray(arr) || lane === 'gFreqs') continue;
-      const [sound, vol0, tune] = LANES[lane] || ['pandereta', 0.8, 300];
-      let vol = vol0, steps = arr.map(Number);
-      const k = { sound, vol, steps };
-      if (g === 'reggaeton' && lane === 'kick') k.vol = 0.9;
-      if (g === 'reggaeton' && lane === 'hat') k.vol = 0.28;
-      if (lane === 'pun') {   // the punteador's accents: salsa on the first beat, plena on every beat
-        k.steps = arr.map((x, s) => x ? (g === 'plena' ? (s % 4 === 0 ? 0.68 : 0.36) : (s === 0 ? 0.68 : 0.30)) : 0);
-        if (g === 'plena') k.tune = 285;
-      }
-      if (lane === 'req_probs') k.chance = true;
-      if (tune != null && k.tune == null) k.tune = tune;
-      if (lane === 'gtr' && Array.isArray(b.gFreqs)) k.tune = b.gFreqs.slice();
-      tracks.push(k);
-    }
-    st = copy(DEF);
-    st.object = LA_CALLE[g] ? LA_CALLE[g][1] : st.object;
-    st.tempo = b.bpm || 100; st.bars = 1; st.volume = 80;
-    st.echo = 0; st.reverb = g === 'reggaeton' ? 18 : 0; st.size = 1.4; st.filter = 20000;
-    st.beatPattern = 'custom'; st.beatTracks = tracks; st.beatHuman = 100; st.beatVol = 100;
-    on = Object.fromEntries(LAYERS.map(([k]) => [k, k === 'beat']));
-    refreshInputs(); drawTracks(); update();
-    setStatus('Imported La Calle: ' + (LA_CALLE[g] ? LA_CALLE[g][0] : g), true);
-  }
-  $('pickClose').onclick = () => $('pick').classList.remove('open');
-  $('pick').onclick = e => { if (e.target === $('pick')) $('pick').classList.remove('open'); };
-
-  // WAV: rendered offline, from the start, through the same code
   // the settings ride along in exported sound and video files (a chunk the players skip), so Load can bring the piece back
   const metaBytes = () => new TextEncoder().encode(stateComment().trim());
   function wavBlob(buf, meta) {
@@ -1746,16 +1707,16 @@ window.soundscope = sound;
       tempo: rnd(60, 170), bars: pick([1, 2, 2, 4]), seed: rnd(1, 99999),
       echo: pick([0, rnd(5, 50)]), echoTime: pick([0.25, 0.5, 0.75, 1, 1.5]), reverb: rnd(0, 60), size: rnd(0.8, 5, 1),
       drive: Math.random() < 0.7 ? 0 : rnd(5, 60), filter: Math.random() < 0.6 ? 18000 : rnd(600, 8000), crush: Math.random() < 0.75 ? 16 : rnd(3, 10),
-      melSound: pick(SOUNDS)[0], melScale: pick(Object.keys(SCALES)), melOrder: pick(['map', 'map', 'map', 'lr', 'tb', 'area', 'dark', 'hue']), melNotes: rnd(4, 16), melLen: pick([0.5, 1, 1, 2]), melOct: pick([-1, 0, 0, 1]),
+      melScale: pick(Object.keys(SCALES)), melOrder: pick(['map', 'map', 'map', 'lr', 'tb', 'area', 'dark', 'hue']), melNotes: rnd(4, 16), melLen: pick([0.5, 1, 1, 2]), melOct: pick([-1, 0, 0, 1]),
       droneMotion: rnd(0.02, 1, 2), droneDetune: rnd(0, 25),
-      bassPattern: pick(['whole', 'half', 'quarters', 'eighths', 'offbeat', 'gallop']),
-      beatPattern: pick(['emoji', 'emoji', 'four', 'back', 'break', 'euclid', 'sparse', 'random']), beatHuman: pick([0, 50, 100]),
-      arpSound: pick(SOUNDS)[0], arpDir: pick(['up', 'down', 'updown', 'random']), arpRate: pick([2, 3, 4, 6, 8]), arpOct: rnd(1, 3),
-      byteF: pick(BYTEBEATS), byteRate: pick([8000, 8000, 11025, 16000, 22050]),
+      bassOct: pick([-1, 0, 0, 1]),
+      beatPattern: 'emoji', beatHuman: pick([0, 50, 100]),
+      arpDir: pick(['phrase', 'phrase', 'up', 'down', 'updown', 'random']), arpRate: pick([2, 3, 4, 6, 8]), arpOct: rnd(1, 3),
+      byteF: null, byteRate: pick([8000, 8000, 11025, 16000, 22050]),
       shepPeriod: pick([0.5, 1, 2, 4]), shepDir: pick(['up', 'down']),
-      noiseTone: rnd(150, 5000), noiseMotion: rnd(0.02, 2, 2),
-      chaosR: rnd(3.4, 4, 3), chaosSound: pick(SOUNDS)[0], chaosRate: pick([2, 3, 4, 6, 8]), chaosSpan: rnd(5, 21),
-      glitchAmt: rnd(5, 40),
+      noiseMotion: rnd(0.02, 2, 2),
+      chaosR: null, chaosRate: pick([2, 3, 4, 6, 8]), chaosSpan: rnd(5, 21),
+      glitchAmt: rnd(5, 40), glitchDepth: rnd(50, 100),
     });
     makeBeat(true); refreshInputs(); update();
   };
@@ -1794,7 +1755,7 @@ window.soundscope = sound;
   $('about').onclick = () => $('modal').classList.add('open');
   $('modalClose').onclick = () => $('modal').classList.remove('open');
   $('modal').onclick = e => { if (e.target === $('modal')) $('modal').classList.remove('open'); };
-  addEventListener('keydown', e => { if (e.key === 'Escape') { $('modal').classList.remove('open'); $('pick').classList.remove('open'); } });
+  addEventListener('keydown', e => { if (e.key === 'Escape') { $('modal').classList.remove('open'); } });
 
   // ---- phone paging: 0 tools, 1 window (start), 2 emoji, in a loop ----
   let page = 1;
