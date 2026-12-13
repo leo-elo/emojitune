@@ -137,6 +137,9 @@
   #controls #toolsBody[hidden] { display: none; }
   #controls .folded { display: none !important; }
   #topRow { flex-wrap: wrap; }
+  #controls #lenRows { flex-direction: column; align-items: stretch; gap: 0.6vh; }
+  #controls #lenRows label { width: 1.6em; font-size: 20px; line-height: 1; text-overflow: clip; }
+  #lenRows .unit { color: #aaa; font-size: 13px; }
   #controls label { width: 5.6em; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #controls input { flex: 1; min-width: 0; }
   #controls input.auto { color: #7fdcff; }
@@ -210,6 +213,7 @@
           <button id="randomAll" title="Randomize everything">🔀 Randomize all</button>
           <button id="resetAll" title="Reset every control to its starting value">🔄 Reset all</button>
         </div>
+        <div class="group" id="g_len"><div class="gtitle" title="How long each character lasts, in beats. Blue: the usual length (it follows Length). Type a number to set one; empty it, or 🔄, to go back.">Lengths</div><div id="lenRows"></div></div>
         <div class="gtitle">Object: <span id="curObject"></span></div>
         <div class="group" id="g_main"></div>
         <div class="group" id="g_fx"><div class="gtitle">Effects</div></div>
@@ -577,7 +581,7 @@
 
 
   const DEF = {
-    object: '🎹', shape: 'square', bg: '#ffffff', viz: 'wave', focus: 'grow', exportMode: 'window',
+    object: '🎹', charBeats: [], shape: 'square', bg: '#ffffff', viz: 'wave', focus: 'grow', exportMode: 'window',
     tempo: 100, bars: 2, volume: 80, seed: 1,
     echo: 15, echoTime: 0.75, reverb: 25, size: 2.5, drive: 0, filter: 18000, crush: 16,
     melScale: 'colors', melOrder: 'map', melNotes: 10, melLen: 1, melOct: 0, melVol: 80,
@@ -989,9 +993,12 @@
       return t0 + span;
     };
     let word = [], ring = null;
+    const set = st.charBeats || [], fixed = i => set[i] > 0 ? Math.max(1, Math.round(set[i] * 4)) : 0, spans = [];   // lengths set by hand, in sixteenths
     gs.forEach((g, i) => {
+      const t0 = t;
       if (/\s/.test(g)) {   // space: the word just played rings on as a chord of its notes (the five heard longest), as long as the spaces last
-        const span = unit(8);
+        const span = fixed(i) || unit(8);
+        spans[i] = span;
         if (ring) for (const r of ring) r.d16 += span;
         else if (word.length) {
           const time = {};
@@ -1004,8 +1011,14 @@
         return;
       }
       ring = null;
-      const from = notes.length;
-      t = isEmoji(g) ? emojiPhrase(g, t, single ? Math.max(4, unit(32)) : Math.max(4, unit(16)), i) : glyphPhrase(g, t, Math.max(2, unit(8)), i);
+      const from = notes.length, want = fixed(i);
+      t = isEmoji(g) ? emojiPhrase(g, t, want || (single ? Math.max(4, unit(32)) : Math.max(4, unit(16))), i) : glyphPhrase(g, t, want || Math.max(2, unit(8)), i);
+      if (want && t - t0 !== want && t > t0) {   // read one note per color, it came out its own length: fit it to the length set
+        const f = want / (t - t0);
+        for (const x of notes.slice(from)) { x.t = t0 + Math.round((x.t - t0) * f); x.d16 = Math.max(1, Math.round(x.d16 * f)); }
+        t = t0 + want;
+      }
+      spans[i] = t - t0;
       word.push(...notes.slice(from));
       if (/[.!?。！？]/.test(g)) t += unit(8); else if (/[,;:、，]/.test(g)) t += unit(4);   // punctuation also breathes after its own phrase
     });
@@ -1021,8 +1034,8 @@
     }
     notes.sort((a, b) => a.t - b.t || a.m - b.m);
     if (!drone.length) { drone = [root]; amounts = null; }
-    const len = Math.max(4, Math.ceil(t / 16) * 4);
-    return { notes, len, root, x0, drone, amounts, grouped: gs.length > 1 };
+    const len = set.some(b => b > 0) ? Math.max(1, t) / 4 : Math.max(4, Math.ceil(t / 16) * 4);   // with lengths set by hand, the phrase lasts exactly their sum
+    return { notes, len, root, x0, drone, amounts, spans, grouped: gs.length > 1 };
   }
   // the notes under the melody tools: one chip per note for a single emoji, one per character for more
   function drawChips(ph) {
@@ -1413,13 +1426,45 @@ window.emojitune = sound;
   let secsAuto = true;   // the Seconds box follows the duration until a length is typed; emptied, it follows again
   $('secs').addEventListener('input', () => { secsAuto = $('secs').value.trim() === ''; $('secs').classList.toggle('auto', secsAuto); if (secsAuto) update(); });
   function gcd(a, b) { while (b) [a, b] = [b, a % b]; return a; }
+  function sequenceSeconds(S) {   // the sequence: the phrase, as it loops (or, with no layer that follows the phrase, the loop of Bars)
+    const spb = 60 / (S.tempo || 100), loop = Math.max(1, S.bars || 1) * 4;
+    if (S.melody || S.bass || S.beat || S.glitch || (S.arp && S.arp.dir !== 'random')) return phr && phr.len > 0 ? phr.len * spb : null;
+    if (S.chaos || S.byte || S.arp) return loop * spb;
+    return null;
+  }
+  const clock = t => { const r = Math.round(t * 10) / 10, h = Math.floor(r / 3600), m = Math.floor(r % 3600 / 60), sec = r % 60, pad = x => String(x).padStart(2, '0');
+    return r < 60 ? r.toFixed(1) + ' s' : h ? h + ':' + pad(m) + ':' + pad(Math.floor(sec)) : m + ':' + pad(Math.floor(sec)); };
   function showDuration(S) {
-    const t = pieceSeconds(S), el = $('duration');
-    if (secsAuto && t > 0 && isFinite(t)) $('secs').value = +t.toFixed(2);   // the export length follows the full duration
+    const t = sequenceSeconds(S), all = pieceSeconds(S), el = $('duration');
+    el.title = 'How long the sequence lasts before it loops' + (all && isFinite(all) && t && all > t + 0.05 ? '. With every layer, the whole piece repeats exactly every ' + clock(all) : '');
+    if (secsAuto && t > 0 && isFinite(t)) $('secs').value = +t.toFixed(2);   // the export length follows the duration shown
     if (t == null) { el.textContent = ''; return; }
-    if (!isFinite(t) || t >= 360000) { el.textContent = '⏱ 100h+'; return; }
-    const r = Math.round(t * 10) / 10, h = Math.floor(r / 3600), m = Math.floor(r % 3600 / 60), sec = r % 60, pad = x => String(x).padStart(2, '0');
-    el.textContent = '⏱ ' + (r < 60 ? r.toFixed(1) + ' s' : h ? h + ':' + pad(m) + ':' + pad(Math.floor(sec)) : m + ':' + pad(Math.floor(sec)));
+    el.textContent = '⏱ ' + clock(t);
+  }
+  // ---- lengths: one row per character, its length in beats (blue while it's the usual one) ----
+  let lenKey = null;
+  function drawLengths() {
+    const gs = graphemes(st.object), box = $('lenRows'), key = gs.join('\u0001');
+    st.charBeats = (st.charBeats || []).slice(0, gs.length);
+    if (key !== lenKey) {
+      lenKey = key; box.innerHTML = '';
+      gs.forEach((g, i) => {
+        const d = document.createElement('div');
+        d.innerHTML = '<label></label><input type="number" min="0.25" max="64" step="0.25"><span class="unit">beats</span><button title="Back to the usual length">🔄</button>';
+        const [lab, inp, , reset] = d.children;
+        lab.textContent = /\s/.test(g) ? '␣' : g; lab.title = /\s/.test(g) ? 'space' : (NAME_OF.get(g) || g);
+        inp.title = 'How long ' + (/\s/.test(g) ? 'this space' : g) + ' lasts, in beats';
+        inp.oninput = () => { const v = +inp.value; st.charBeats[i] = inp.value !== '' && v > 0 ? clamp(v, 0.25, 64) : null; update(); };
+        inp.onchange = () => { if (st.charBeats[i] == null) inp.value = (phr.spans[i] || 0) / 4; };
+        reset.onclick = () => { st.charBeats[i] = null; update(); };
+        box.appendChild(d);
+      });
+    }
+    [...box.children].forEach((d, i) => {
+      const inp = d.children[1], mine = st.charBeats[i] > 0;
+      inp.classList.toggle('auto', !mine);
+      if (document.activeElement !== inp) inp.value = mine ? st.charBeats[i] : (phr.spans[i] || 0) / 4;
+    });
   }
   let lastGen = '', codeEdited = false, phr = null;
   function update() {
@@ -1430,6 +1475,7 @@ window.emojitune = sound;
     syncLayers();
     phr = phrase();
     makeBeat(false);
+    drawLengths();
     showPiece();
     drawChips(phr);
     fromObject = derived(phr);
@@ -1864,7 +1910,9 @@ window.emojitune = sound;
 
   // ---- object: the emoji panel, typing, dropping ----
   function pickObject(t, start, random) {
-    st.object = $('addMode').checked && start ? st.object + t : t;
+    const adding = $('addMode').checked && start;
+    st.object = adding ? st.object + t : t;
+    if (!adding) st.charBeats = [];
     if (start && !random) useEmoji(t);
     update(); if (start && !playing) setPlaying(true);
   }
@@ -2012,6 +2060,9 @@ window.emojitune = sound;
     const gs = graphemes(st.object), n = gs.length, gap = vcan.width * 0.9 / n, to = clamp(Math.floor((r.x - vcan.width * 0.05) / gap), 0, n - 1);
     if (to === r.from) return;
     const [c] = gs.splice(r.from, 1); gs.splice(to, 0, c);
+    const old = (st.charBeats || []).slice(); old.length = Math.max(old.length, gs.length);
+    const [b] = old.splice(r.from, 1); old.splice(to, 0, b);
+    st.charBeats = old.slice(0, gs.length).map(x => x > 0 ? x : null);
     st.object = gs.join(''); update();
   });
   vcan.addEventListener('pointercancel', () => { reorder = null; });
@@ -2041,6 +2092,7 @@ window.emojitune = sound;
   $('randomAll').onclick = () => {
     st.shape = pick(Object.keys(SHAPES)); st.bg = randomColor(); st.viz = pick(['wave', 'bars', 'rings']);
     st.object = Array.from({ length: 1 + Math.floor(Math.random() * 3) }, () => pick(EMOJI)).join('');   // one, two or three emoji
+    st.charBeats = [];
     $('randomTools').onclick();
   };
   $('resetAll').onclick = () => {
