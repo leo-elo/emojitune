@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Soundscope</title>
+<title>Emojitune</title>
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   button { cursor: pointer; }
@@ -207,7 +207,7 @@
     </section>
   </div>
   <div class="col" id="colC">
-    <section class="panel" id="titlePanel"><span id="titleLeft"><button id="gallery" title="Gallery mode: fullscreen, a new random piece every 10 seconds. Esc stops and keeps the current one in the tools.">🖼️</button></span><h1>Soundscope</h1><span id="titleTools"><button id="fullscreenAll" title="Fullscreen (whole tool)" aria-label="Fullscreen (whole tool)">⛶</button><button id="about" title="About">?</button></span></section>
+    <section class="panel" id="titlePanel"><span id="titleLeft"><button id="gallery" title="Gallery mode: fullscreen, a new random piece every 10 seconds. Esc stops and keeps the current one in the tools.">🖼️</button></span><h1>Emojitune</h1><span id="titleTools"><button id="fullscreenAll" title="Fullscreen (whole tool)" aria-label="Fullscreen (whole tool)">⛶</button><button id="about" title="About">?</button></span></section>
     <section class="panel" id="stagePanel">
       <div id="stage"><div id="circle"><canvas id="viz"></canvas></div><button id="fsExit" title="Close" aria-label="Close">✕</button><div id="galNav"><button id="galPrev" title="Back to the previous piece (←, or swipe right with two fingers)" aria-label="Previous">◀</button><button id="galNext" title="Next piece (→, or swipe left with two fingers)" aria-label="Next">▶</button></div></div>
       <div id="topTools">
@@ -238,7 +238,7 @@
       </div>
     </section>
     <section class="panel" id="snippetBox">
-      <div id="snippetHead"><span title="Paste the code into the body of any page.">HTML</span><select id="exportMode" title="What the code (and Save) holds: the window with its sound, or only the sound with a play button"><option value="window">Sound + window</option><option value="sound">Sound only</option></select><button id="editCode" title="Edit the code by hand; your changes play as you type">Edit</button><button id="copy" title="Copy the code">Copy</button><button id="save" title="Save the HTML as a file">Save</button><button id="load" title="Open anything saved or exported from Soundscope (HTML, WAV, MP4, WebM)">Load</button><button id="wav" title="Render the sound as a WAV file (faster than real time)">WAV</button><button id="video" title="Record the window and the sound as an MP4 video (records in real time)">MP4</button><input id="secs" type="number" min="0.1" step="any" value="10" title="Duration in seconds (WAV and MP4)"><select id="videoRes" title="Video resolution (height)"><option value="480">480p</option><option value="720">720p</option><option value="1080" selected>1080p</option><option value="1440">1440p</option><option value="2160">4k</option></select><span id="status"></span><input id="loadFile" type="file" accept=".html,.htm,.wav,.mp4,.webm,text/html,audio/wav,video/mp4,video/webm" hidden></div>
+      <div id="snippetHead"><span title="Paste the code into the body of any page.">HTML</span><select id="exportMode" title="What the code (and Save) holds: the window with its sound, or only the sound with a play button"><option value="window">Sound + window</option><option value="sound">Sound only</option></select><button id="editCode" title="Edit the code by hand; your changes play as you type">Edit</button><button id="copy" title="Copy the code">Copy</button><button id="save" title="Save the HTML as a file">Save</button><button id="load" title="Open anything saved or exported from Emojitune (HTML, WAV, MP4, WebM)">Load</button><button id="wav" title="Render the sound as a WAV file (faster than real time)">WAV</button><button id="video" title="Record the window and the sound as an MP4 video (records in real time)">MP4</button><input id="secs" type="number" min="0.1" step="any" value="10" title="Duration in seconds (WAV and MP4)"><select id="videoRes" title="Video resolution (height)"><option value="480">480p</option><option value="720">720p</option><option value="1080" selected>1080p</option><option value="1440">1440p</option><option value="2160">4k</option></select><span id="status"></span><input id="loadFile" type="file" accept=".html,.htm,.wav,.mp4,.webm,text/html,audio/wav,video/mp4,video/webm" hidden></div>
       <pre id="snippet"></pre>
     </section>
     <div id="codeEditor"><div id="codeEditorHead"><span>Edit code</span><button id="codeEditorClose" title="Close the editor (your edits stay)">✕</button></div><textarea id="codeText" spellcheck="false"></textarea></div>
@@ -268,16 +268,16 @@
 <div class="modal" id="modal">
   <div class="box">
     <button class="close" id="modalClose" aria-label="Close">×</button>
-    <h2>About Soundscope</h2>
-    <p>Soundscope is a browser based tool for making sound and music, in normal and weird ways, using only code.</p>
-    <p>Pick an emoji and Soundscope reads it as a graphic score. Every patch of color is a note: across the emoji is time, so each shape starts at its left edge and lasts as long as it is wide, and shapes side by side sound together. The color's hue is the pitch (on Scriabin's circle of colors and fifths), its lightness and its height on the emoji the register, its size and saturation how loud it plays, and its place left or right where it sounds. Other readings play one note per color, in turn, as long as its share of the emoji.</p>
+    <h2>About Emojitune</h2>
+    <p>Emojitune is a browser based tool for making sound and music, in normal and weird ways, using only code.</p>
+    <p>Pick an emoji and Emojitune reads it as a graphic score. Every patch of color is a note: across the emoji is time, so each shape starts at its left edge and lasts as long as it is wide, and shapes side by side sound together. The color's hue is the pitch (on Scriabin's circle of colors and fifths), its lightness and its height on the emoji the register, its size and saturation how loud it plays, and its place left or right where it sounds. Other readings play one note per color, in turn, as long as its share of the emoji.</p>
     <p>Text, in any script, is read by the shapes of its letters and symbols: each separate stroke is a note, set by its height in the line; holes (as in o, a, B, 8) add harmony; lopsided letters bend off the scale; wide letters last longer and inky ones are louder. The last letter of each word is held, spaces breathe, punctuation rests, and the line moves from left to right. What was read is written into the code and kept in saved files, so a piece plays the same on any computer.</p>
     <p>Layers add drones, bass, beats, arpeggios, bytebeat formulas, endlessly rising Shepard tones, noise, the chaos of the logistic map and glitches. The Beat layer is a step sequencer whose drums are made from the phrase.</p>
     <p>I vibe coded it using Claude Opus 5.5 and will continue to develop it, modifying and adding tools as I see fit and as new needs emerge.</p>
     <p>Click 🖼️ for gallery mode: it goes fullscreen and plays a new random piece every 10 seconds. Click, or press Return, Space or the right arrow, for the next one; Esc keeps the current one in the tools.</p>
     <p>You can also save and load pieces, copy the code to your clipboard, and export the sound as WAV or as a video.</p>
     <p>Enjoy!</p>
-    <p><i>Soundscope</i> © 2026 by <a href="https://leonardoflores.net" target="_blank" rel="noopener">Leonardo Flores</a> is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="license noopener">CC BY-NC-SA 4.0</a></p>
+    <p><i>Emojitune</i> © 2026 by <a href="https://leonardoflores.net" target="_blank" rel="noopener">Leonardo Flores</a> is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="license noopener">CC BY-NC-SA 4.0</a></p>
   </div>
 </div>
 <script>
@@ -288,7 +288,7 @@
   // ---- Engine ----
   // Everything the sound needs is in this one function; the code under the window is this function plus the
   // score (S) the tools write, so the tool, saved files and exports all play through the same code.
-  function soundscope(S) {
+  function emojitune(S) {
     const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
     const midi = n => {
       if (typeof n === 'number') return n;
@@ -1189,7 +1189,7 @@
   // 'sound' is only the sound, with a play button. Both end with the settings, so Load can bring either back.
   function makeCode(S, mode) {
     const head = `const S = ${pretty(S)};
-const sound = (${soundscope.toString()})(S);`;
+const sound = (${emojitune.toString()})(S);`;
     if (mode !== 'window') return `<button title="Play / stop" style="font:64px/1 sans-serif;background:none;border:0;padding:0;cursor:pointer">▶️${escHtml(S.object)}</button>
 <script>
 (() => {
@@ -1202,7 +1202,7 @@ button.onclick = () => {
   if (playing) { playing.stop(); playing = null; } else playing = sound.play(ctx, ctx.destination);
   button.textContent = (playing ? '⏹️' : '▶️') + S.object;
 };
-window.soundscope = sound;
+window.emojitune = sound;
 })();
 <\/script>` + stateComment();
     const [w, h, rad] = SHAPES[st.shape], bg = escHtml(st.bg).replace(/"/g, '&quot;');
@@ -1211,7 +1211,7 @@ window.soundscope = sound;
 (() => {
 ${head}
 const V = ${pretty({ object: st.object, bg: st.bg, viz: st.viz, focus: st.focus })};
-const draw = ${soundscopeDraw.toString()};
+const draw = ${emojituneDraw.toString()};
 const box = document.currentScript.previousElementSibling, cv = box.firstElementChild, g = cv.getContext('2d');
 let ctx, an, td, fd, playing;
 box.onclick = () => {
@@ -1242,7 +1242,7 @@ box.onclick = () => {
   }
   draw(g, W, H, V, { td, fd, live: !!playing, color, now });
 })();
-window.soundscope = sound;
+window.emojitune = sound;
 })();
 <\/script>` + stateComment();
   }
@@ -1266,7 +1266,7 @@ window.soundscope = sound;
   }
   function stopHandle() { if (handle) { try { handle.stop(); } catch (e) {} handle = null; } }
   function loadCode(code) {
-    const sound = code.replace(/\s*<!-- Soundscope settings[\s\S]*$/, '');
+    const sound = code.replace(/\s*<!-- (?:Emojitune|Soundscope) settings[\s\S]*$/, '');
     if (sound === loadedSound && engine) return true;
     const f = document.createElement('iframe');
     f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
@@ -1277,12 +1277,13 @@ window.soundscope = sound;
     d.open();
     w.onerror = (m, s, line) => { err = m + (line ? ' (line ' + line + ')' : ''); };
     d.write(sound); d.close();
-    if (!w.soundscope || typeof w.soundscope.play !== 'function') { f.remove(); setStatus('Code error: ' + (err || 'the code has no window.soundscope with play()')); return false; }
+    if (!w.emojitune && w.soundscope) w.emojitune = w.soundscope;   // code saved before the rename
+    if (!w.emojitune || typeof w.emojitune.play !== 'function') { f.remove(); setStatus('Code error: ' + (err || 'the code has no window.emojitune with play()')); return false; }
     if (err) setStatus('Code error: ' + err); else if (!$('status').classList.contains('ok')) setStatus('');
     loadedSound = sound;
     const beat = currentBeat(), old = frame;
     if (playing) stopHandle();
-    frame = f; engine = w.soundscope;
+    frame = f; engine = w.emojitune;
     if (playing) startAt(beat);
     if (old) setTimeout(() => old.remove(), 500);
     return true;
@@ -1342,9 +1343,9 @@ window.soundscope = sound;
       : (NAME_OF.get(gs[0]) || '') + (gs.length > 1 ? ' more' : '');
     return [slug(head) || 'sound', ...LAYERS.map(l => l[0]).filter(k => on[k])].join('-') + ext;
   }
-  // save into the "soundscope" folder inside Creative Coding; the first save asks for the folder once
+  // save into the "emojitune" folder inside Creative Coding; the first save asks for the folder once
   const db = () => new Promise((ok, no) => {
-    const q = indexedDB.open('soundscope', 1);
+    const q = indexedDB.open('emojitune', 1);
     q.onupgradeneeded = () => q.result.createObjectStore('kv');
     q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error);
   });
@@ -1361,9 +1362,9 @@ window.soundscope = sound;
     if (dir && (await dir.queryPermission({ mode: 'readwrite' })) !== 'granted'
         && (await dir.requestPermission({ mode: 'readwrite' })) !== 'granted') dir = null;
     if (!dir) {
-      alert('Choose your Creative Coding folder (or the soundscope folder inside it). This is only asked once.');
-      dir = await showDirectoryPicker({ id: 'soundscope', mode: 'readwrite', startIn: 'desktop' });
-      if (dir.name !== 'soundscope') dir = await dir.getDirectoryHandle('soundscope', { create: true });
+      alert('Choose your Creative Coding folder (or the emojitune folder inside it). This is only asked once.');
+      dir = await showDirectoryPicker({ id: 'emojitune', mode: 'readwrite', startIn: 'desktop' });
+      if (dir.name !== 'emojitune') dir = await dir.getDirectoryHandle('emojitune', { create: true });
       await kv('dir', dir).catch(() => {});
     }
     return dir;
@@ -1372,7 +1373,7 @@ window.soundscope = sound;
   async function writeFile(dir, name, blob, btn, label) {
     if (dir) {
       const exists = await dir.getFileHandle(name).then(() => true, () => false);
-      if (exists && !confirm(name + ' already exists in soundscope. Replace it?')) return;
+      if (exists && !confirm(name + ' already exists in emojitune. Replace it?')) return;
       const w = await (await dir.getFileHandle(name, { create: true })).createWritable();
       await w.write(blob); await w.close();
     } else {
@@ -1390,11 +1391,11 @@ window.soundscope = sound;
     if (window.showDirectoryPicker) { try { dir = await saveFolder(); } catch (e) { if (e.name === 'AbortError') return null; } }
     return { name, dir };
   }
-  const LICENSE = '<!-- Soundscope © 2026 by Leonardo Flores (https://leonardoflores.net) is licensed under CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/) -->\n';
+  const LICENSE = '<!-- Emojitune © 2026 by Leonardo Flores (https://leonardoflores.net) is licensed under CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/) -->\n';
   $('save').onclick = async () => {
     let text = $('snippet').textContent;
-    if (!text.includes('<!-- Soundscope ©')) text = LICENSE + text;
-    const s = await askSave('Save in soundscope as:', '.html');
+    if (!text.includes('<!-- Emojitune ©')) text = LICENSE + text;
+    const s = await askSave('Save in emojitune as:', '.html');
     if (!s) return;
     try { await writeFile(s.dir, s.name, new Blob([text], { type: 'text/html' }), $('save'), 'Save'); } catch (e) { alert('Could not save: ' + e.message); }
   };
@@ -1406,7 +1407,7 @@ window.soundscope = sound;
     return { v: 1, ...st, layers: LAYERS.map(l => l[0]).filter(k => on[k]), colors, shapes, glyphs };
   }
   function stateComment() {
-    return `\n\n<!-- Soundscope settings (Load reads these back)\n${pretty(getState())}\n-->`;
+    return `\n\n<!-- Emojitune settings (Load reads these back)\n${pretty(getState())}\n-->`;
   }
   function setState(s) {
     st = copy(DEF);
@@ -1423,19 +1424,20 @@ window.soundscope = sound;
   $('load').onclick = () => $('loadFile').click();
   // find the settings in any file: in HTML as text, in WAV, MP4 and WebM files inside the extra chunk
   function findSettings(bytes) {
-    const mark = new TextEncoder().encode('<!-- Soundscope settings'), end = new TextEncoder().encode('\n-->');
+    const end = new TextEncoder().encode('\n-->');
     const find = (pat, from) => { outer: for (let i = from; i <= bytes.length - pat.length; i++) { for (let j = 0; j < pat.length; j++) if (bytes[i + j] !== pat[j]) continue outer; return i; } return -1; };
-    const a = find(mark, 0);
+    let a = -1;
+    for (const name of ['Emojitune', 'Soundscope']) { a = find(new TextEncoder().encode('<!-- ' + name + ' settings'), 0); if (a >= 0) break; }   // Soundscope: its name before 14 Dec 2026
     if (a < 0) return null;
     const b = find(end, a);
     if (b < 0) return null;
-    const m = /<!-- Soundscope settings[^\n]*\n([\s\S]*)/.exec(new TextDecoder().decode(bytes.subarray(a, b)));
+    const m = /<!-- (?:Emojitune|Soundscope) settings[^\n]*\n([\s\S]*)/.exec(new TextDecoder().decode(bytes.subarray(a, b)));
     return m ? m[1] : null;
   }
-  // a saved HTML whose code isn't what its settings make (edited by hand, or from an older Soundscope) comes back as it was
+  // a saved HTML whose code isn't what its settings make (edited by hand, or from an older Emojitune) comes back as it was
   function adoptCode(text) {
-    const code = text.replace(/^<!-- Soundscope ©[^\n]*\n/, '');
-    const strip = t => t.replace(/\s*<!-- Soundscope settings[\s\S]*$/, '').trim();
+    const code = text.replace(/^<!-- (?:Emojitune|Soundscope) ©[^\n]*\n/, '');
+    const strip = t => t.replace(/\s*<!-- (?:Emojitune|Soundscope) settings[\s\S]*$/, '').trim();
     if (strip(code) === strip(lastGen)) return false;
     codeEdited = true;
     $('snippet').textContent = code;
@@ -1457,7 +1459,7 @@ window.soundscope = sound;
       setStatus('Loaded ' + file.name + (edited ? ', with its code as saved' : ''), true);
       return;
     }
-    alert('This file was not saved from Soundscope.');
+    alert('This file was not saved from Emojitune.');
   };
 
   // the settings ride along in exported sound and video files (a chunk the players skip), so Load can bring the piece back
@@ -1472,7 +1474,7 @@ window.soundscope = sound;
     const chans = Array.from({ length: ch }, (_, c) => buf.getChannelData(c));
     for (let i = 0, o = 44; i < n; i++) for (let c = 0; c < ch; c++, o += 2) data.setInt16(o, Math.max(-1, Math.min(1, chans[c][i])) * 32767, true);
     const head = new DataView(new ArrayBuffer(8));
-    [...'sscp'].forEach((c, i) => head.setUint8(i, c.charCodeAt(0))); head.setUint32(4, meta.length, true);
+    [...'emjt'].forEach((c, i) => head.setUint8(i, c.charCodeAt(0))); head.setUint32(4, meta.length, true);
     return new Blob([data, head, meta, new Uint8Array(pad)], { type: 'audio/wav' });
   }
   // MP4: a top-level 'free' box at the end; WebM: a Void element at the end
@@ -1488,7 +1490,7 @@ window.soundscope = sound;
     flushLoad();
     if (!engine) { alert('The code has an error, so there is nothing to render.'); return; }
     const meta = metaBytes();
-    const s = await askSave('Save the sound in soundscope as:', '.wav');
+    const s = await askSave('Save the sound in emojitune as:', '.wav');
     if (!s) return;
     const btn = $('wav'); btn.disabled = true; btn.textContent = '…';
     try {
@@ -1512,7 +1514,7 @@ window.soundscope = sound;
     ensureAudio(); flushLoad();
     if (!engine) { alert('The code has an error, so there is nothing to record.'); return; }
     const meta = metaBytes();
-    const s = await askSave('Save the video in soundscope as:' + (ext === '.webm' ? ' (this browser records WebM, not MP4)' : ''), ext);
+    const s = await askSave('Save the video in emojitune as:' + (ext === '.webm' ? ' (this browser records WebM, not MP4)' : ''), ext);
     if (!s) return;
     const btn = $('video'); btn.disabled = true;
     try {
@@ -1585,7 +1587,7 @@ window.soundscope = sound;
   $('randomBg').onclick = () => { const c = randomColor(); $('bgPick').value = c; $('bgCode').value = c; setBg(c); };
   // the window, drawn: the same function draws the tool's window, the video and the window in exported code
   // V: { object, bg, viz }; A: { td, fd (the sound now), live, color (of the melody note now) }
-  function soundscopeDraw(g, W, H, V, A) {
+  function emojituneDraw(g, W, H, V, A) {
     const EF = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif';
     g.fillStyle = '#000'; g.fillStyle = V.bg;
     const bg = g.fillStyle;
@@ -1693,7 +1695,7 @@ window.soundscope = sound;
     }
     const M = engine && engine.S && engine.S.melody, live = !!(playing && analyser);
     if (live) { analyser.getFloatTimeDomainData(td); analyser.getByteFrequencyData(fd); }
-    soundscopeDraw(g, W, H, { object: st.object, bg: st.bg, viz: st.viz, focus: st.focus }, { td, fd, live, color: nowNote >= 0 && M && M.notes[nowNote] ? M.notes[nowNote].c : null, now: nowChar });
+    emojituneDraw(g, W, H, { object: st.object, bg: st.bg, viz: st.viz, focus: st.focus }, { td, fd, live, color: nowNote >= 0 && M && M.notes[nowNote] ? M.notes[nowNote].c : null, now: nowChar });
     g.restore();
   }
   let lastNote = -2, lastStep = -2;
@@ -1720,9 +1722,9 @@ window.soundscope = sound;
     update(); if (start && !playing) setPlaying(true);
   }
   // ---- favorites: every emoji picked (clicked, dropped) counts; the most picked fill two rows, kept in this browser ----
-  const FAV_KEY = 'soundscope-favorites';
+  const FAV_KEY = 'emojitune-favorites';
   let favs = {};
-  try { favs = JSON.parse(localStorage.getItem(FAV_KEY)) || {}; } catch (e) { favs = {}; }
+  try { favs = JSON.parse(localStorage.getItem(FAV_KEY) || localStorage.getItem('soundscope-favorites')) || {}; } catch (e) { favs = {}; }   // favorites kept under the old name come along
   function useEmoji(t) {
     const now = Date.now();
     for (const g of graphemes(t)) if (isEmoji(g)) { const f = favs[g] || [0, 0]; favs[g] = [f[0] + 1, now]; }
